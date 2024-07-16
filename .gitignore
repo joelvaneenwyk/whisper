@@ -9,3 +9,36 @@ thumbs.db
 .DS_Store
 .idea
 
+dist/
+whisper-*.whl
+whisper-*.tar.gz
+
+.git/
+.mypy_cache/
+.venv/
+.ruff_cache/
+
+# Ignore generated output
+jfk.json
+jfk.srt
+jfk.tsv
+jfk.txt
+jfk.vtt
+
+.task/
+
+/*.out
+
+node_modules/
+/package.json
+/package-lock.json
+/yarn.lock
+/pnpm-lock.yaml
+/.pnp.*
+
+/build/
+/target/
+/tests/*.out
+
+/input
+/output/

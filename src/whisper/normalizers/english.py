@@ -189,6 +189,8 @@ class EnglishNumberNormalizer:
             if skip:
                 skip = False
                 continue
+            if current is None:
+                continue
 
             next_is_numeric = next is not None and re.match(r"^\d+(\.\d+)?$", next)
             has_prefix = current[0] in self.prefixes

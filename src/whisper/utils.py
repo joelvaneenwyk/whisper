@@ -3,7 +3,7 @@ import os
 import re
 import sys
 import zlib
-from typing import Callable, List, Optional, TextIO
+from typing import Any, List, Optional, TextIO
 
 system_encoding = sys.getdefaultencoding()
 
@@ -83,22 +83,38 @@ def get_end(segments: List[dict]) -> Optional[float]:
 
 
 class ResultWriter:
-    extension: str
+    extension: str = "out"
 
     def __init__(self, output_dir: str):
-        self.output_dir = output_dir
+        try:
+            output_dir_int = str(output_dir.read())
+        except Exception:  # pylint: disable=broad-except
+            script_dir = os.path.dirname(os.path.realpath(__file__))
+            output_dir_int = str(output_dir or script_dir)
+        self.output_dir = os.path.abspath(output_dir_int)
 
     def __call__(
-        self, result: dict, audio_path: str, options: Optional[dict] = None, **kwargs
+        self,
+        result: dict,
+        audio_path: str | None = None,
+        file: TextIO | None = None,
+        options: dict[str, Any] | None = None,
+        **kwargs,
     ):
-        audio_basename = os.path.basename(audio_path)
-        audio_basename = os.path.splitext(audio_basename)[0]
-        output_path = os.path.join(
-            self.output_dir, audio_basename + "." + self.extension
+        audio_input_path = (
+            file.name if (audio_path is None and file is not None) else audio_path
+        ) or "default.audio"
+        audio_name = os.path.basename(audio_input_path)
+        audio_basename, _audio_extension = os.path.splitext(audio_name)
+        out_path = os.path.abspath(
+            os.path.join(
+                self.output_dir, f"{audio_basename}.{self.__class__.extension}"
+            )
         )
 
-        with open(output_path, "w", encoding="utf-8") as f:
-            self.write_result(result, file=f, options=options, **kwargs)
+        if file is None:
+            with open(out_path, "w", encoding="utf-8") as f:
+                self.write_result(result, file=f, options=options, **kwargs)
 
     def write_result(
         self, result: dict, file: TextIO, options: Optional[dict] = None, **kwargs
@@ -207,13 +223,19 @@ class SubtitlesWriter(ResultWriter):
                         if last != start:
                             yield last, start, subtitle_text
 
-                        yield start, end, "".join(
-                            [
-                                re.sub(r"^(\s*)(.*)$", r"\1<u>\2</u>", word)
-                                if j == i
-                                else word
-                                for j, word in enumerate(all_words)
-                            ]
+                        yield (
+                            start,
+                            end,
+                            "".join(
+                                [
+                                    (
+                                        re.sub(r"^(\s*)(.*)$", r"\1<u>\2</u>", word)
+                                        if j == i
+                                        else word
+                                    )
+                                    for j, word in enumerate(all_words)
+                                ]
+                            ),
                         )
                         last = end
                 else:
@@ -291,10 +313,8 @@ class WriteJSON(ResultWriter):
         json.dump(result, file)
 
 
-def get_writer(
-    output_format: str, output_dir: str
-) -> Callable[[dict, TextIO, dict], None]:
-    writers = {
+class WriteAll(ResultWriter):
+    writers: dict[str, type[ResultWriter]] = {
         "txt": WriteTXT,
         "vtt": WriteVTT,
         "srt": WriteSRT,
@@ -302,15 +322,19 @@ def get_writer(
         "json": WriteJSON,
     }
 
-    if output_format == "all":
-        all_writers = [writer(output_dir) for writer in writers.values()]
+    def write_result(
+        self, result: dict, file: TextIO, options: Optional[dict] = None, **kwargs
+    ) -> None:
+        all_writers = [writer_type(file) for writer_type in WriteAll.writers.values()]
+        for writer_instance in all_writers:
+            writer_instance.write_result(result, file=file, options=options, **kwargs)
 
-        def write_all(
-            result: dict, file: TextIO, options: Optional[dict] = None, **kwargs
-        ):
-            for writer in all_writers:
-                writer(result, file, options, **kwargs)
 
-        return write_all
+def get_writer(output_format: str, output_dir: str) -> ResultWriter:
+    def get(writer_format: str) -> type[ResultWriter]:
+        """Return a new writer instance for the given writer name and output directory."""
+        if writer_format in WriteAll.writers:
+            return WriteAll.writers[writer_format]
+        return WriteAll
 
-    return writers[output_format](output_dir)
+    return get(output_format)(output_dir)

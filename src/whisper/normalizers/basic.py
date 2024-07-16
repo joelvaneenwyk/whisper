@@ -1,3 +1,5 @@
+"""Basic normalizers for use by Whisper."""
+
 import re
 import unicodedata
 
@@ -30,15 +32,21 @@ def remove_symbols_and_diacritics(s: str, keep=""):
     and drop any diacritics (category 'Mn' and some manual mappings)
     """
     return "".join(
-        c
-        if c in keep
-        else ADDITIONAL_DIACRITICS[c]
-        if c in ADDITIONAL_DIACRITICS
-        else ""
-        if unicodedata.category(c) == "Mn"
-        else " "
-        if unicodedata.category(c)[0] in "MSP"
-        else c
+        (
+            c
+            if c in keep
+            else (
+                ADDITIONAL_DIACRITICS[c]
+                if c in ADDITIONAL_DIACRITICS
+                else (
+                    ""
+                    if unicodedata.category(c) == "Mn"
+                    else " "
+                    if unicodedata.category(c)[0] in "MSP"
+                    else c
+                )
+            )
+        )
         for c in unicodedata.normalize("NFKD", s)
     )
 
@@ -55,10 +63,16 @@ def remove_symbols(s: str):
 
 class BasicTextNormalizer:
     def __init__(self, remove_diacritics: bool = False, split_letters: bool = False):
-        self.clean = (
-            remove_symbols_and_diacritics if remove_diacritics else remove_symbols
-        )
+        self.remove_diacritics = remove_diacritics
         self.split_letters = split_letters
+
+    def clean(self, s: str) -> str:
+        """Clean input string based on whether or not we want to remove diacritics"""
+        return (
+            remove_symbols_and_diacritics(s)
+            if self.remove_diacritics
+            else remove_symbols(s)
+        )
 
     def __call__(self, s: str):
         s = s.lower()

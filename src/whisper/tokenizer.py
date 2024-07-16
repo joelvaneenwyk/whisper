@@ -310,10 +310,10 @@ class Tokenizer:
 
     def split_tokens_on_spaces(self, tokens: List[int]):
         subwords, subword_tokens_list = self.split_tokens_on_unicode(tokens)
-        words = []
-        word_tokens = []
+        words: list[str] = []
+        word_tokens: list[str] = []
 
-        for subword, subword_tokens in zip(subwords, subword_tokens_list):
+        for subword, subword_tokens in zip(subwords, subword_tokens_list, strict=False):
             special = subword_tokens[0] >= self.eot
             with_space = subword.startswith(" ")
             punctuation = subword.strip() in string.punctuation

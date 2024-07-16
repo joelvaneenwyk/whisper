@@ -1,4 +1,6 @@
-This directory supplements the paper with more details on how we prepared the data for evaluation, to help replicate our experiments. 
+# Whisper Data
+
+This directory supplements the paper with more details on how we prepared the data for evaluation, to help replicate our experiments.
 
 ## Short-form English-only datasets
 
@@ -6,7 +8,7 @@ This directory supplements the paper with more details on how we prepared the da
 
 We used the test-clean and test-other splits from the [LibriSpeech ASR corpus](https://www.openslr.org/12).
 
-### TED-LIUM 3
+### TED-LIUM 3 // Short-form
 
 We used the test split of [TED-LIUM Release 3](https://www.openslr.org/51/), using the segmented manual transcripts included in the release.
 
@@ -30,12 +32,11 @@ while read name cmd; do
 done < wav.scp
 ```
 
-
 ### WSJ
 
 We used [LDC93S6B](https://catalog.ldc.upenn.edu/LDC93S6B) and [LDC94S13B](https://catalog.ldc.upenn.edu/LDC94S13B) and followed the [s5 recipe](https://github.com/kaldi-asr/kaldi/tree/master/egs/wsj/s5) to preprocess the dataset.
 
-### CORAAL
+### CORAAL // Short-form
 
 We used the 231 interviews from [CORAAL (v. 2021.07)](https://oraal.uoregon.edu/coraal) and used the segmentations from [the FairSpeech project](https://github.com/stanford-policylab/asr-disparities/blob/master/input/CORAAL_transcripts.csv).
 
@@ -47,15 +48,14 @@ We downloaded the [CHiME-5 dataset](https://spandh.dcs.shef.ac.uk//chime_challen
 
 We preprocessed the [AMI Corpus](https://groups.inf.ed.ac.uk/ami/corpus/overview.shtml) by following the stage 0 ad 2 of the [s5b recipe](https://github.com/kaldi-asr/kaldi/tree/master/egs/ami/s5b).
 
-
 ## Long-form English-only datasets
 
-### TED-LIUM 3
+### TED-LIUM 3 // Long-form
 
-To create a long-form transcription dataset from the [TED-LIUM3](https://www.openslr.org/51/) dataset, we sliced the audio between the beginning of the first labeled segment and the end of the last labeled segment of each talk, and we used the concatenated text as the label. Below are the timestamps used for slicing each of the 11 TED talks in the test split.   
+To create a long-form transcription dataset from the [TED-LIUM3](https://www.openslr.org/51/) dataset, we sliced the audio between the beginning of the first labeled segment and the end of the last labeled segment of each talk, and we used the concatenated text as the label. Below are the timestamps used for slicing each of the 11 TED talks in the test split.
 
 | Filename            | Begin time (s) | End time (s) |
-|---------------------|----------------|--------------|
+| ------------------- | -------------- | ------------ |
 | DanBarber_2010      | 16.09          | 1116.24      |
 | JaneMcGonigal_2010  | 15.476         | 1187.61      |
 | BillGates_2010      | 15.861         | 1656.94      |
@@ -76,7 +76,9 @@ This dataset consists of 64 segments from The Late Show with Stephen Colbert. Th
 
 We use a subset of 16 files from the 30 podcast episodes in [Rev.AI's Podcast Transcription Benchmark](https://www.rev.ai/blog/podcast-transcription-benchmark-part-1/), after finding that there are multiple cases where a significant portion of the audio and the labels did not match, mostly on the parts introducing the sponsors. We selected 16 episodes that do not have this error, whose "file number" are:
 
-    3 4 9 10 11 14 17 18 20 21 23 24 26 27 29 32
+```text
+3 4 9 10 11 14 17 18 20 21 23 24 26 27 29 32
+```
 
 ### Kincaid46
 
@@ -84,16 +86,17 @@ This dataset consists of 46 audio files and the corresponding transcripts compil
 
 For the human transcription benchmark in the paper, we use a subset of 25 examples from this data, whose "Ref ID" are:
 
-    2 4 5 8 9 10 12 13 14 16 19 21 23 25 26 28 29 30 33 35 36 37 42 43 45
+```text
+2 4 5 8 9 10 12 13 14 16 19 21 23 25 26 28 29 30 33 35 36 37 42 43 45
+```
 
 ### Earnings-21, Earnings-22
 
 For these datasets, we used the files available in [the speech-datasets repository](https://github.com/revdotcom/speech-datasets), as of their `202206` version.
 
-### CORAAL
+### CORAAL // Long-form
 
 We used the 231 interviews from [CORAAL (v. 2021.07)](https://oraal.uoregon.edu/coraal) and used the full-length interview files and transcripts.
-
 
 ## Multilingual datasets
 
@@ -103,11 +106,11 @@ We used the test splits from each language in [the Multilingual LibriSpeech (MLS
 
 ### Fleurs
 
-We collected audio files and transcripts using the implementation available as [HuggingFace datasets](https://huggingface.co/datasets/google/fleurs/blob/main/fleurs.py). To use as a translation dataset, we matched the numerical utterance IDs to find the corresponding transcript in English.   
+We collected audio files and transcripts using the implementation available as [HuggingFace datasets](https://huggingface.co/datasets/google/fleurs/blob/main/fleurs.py). To use as a translation dataset, we matched the numerical utterance IDs to find the corresponding transcript in English.
 
 ### VoxPopuli
 
-We used the `get_asr_data.py` script from [the official repository](https://github.com/facebookresearch/voxpopuli) to collect the ASR data in 14 languages. 
+We used the `get_asr_data.py` script from [the official repository](https://github.com/facebookresearch/voxpopuli) to collect the ASR data in 14 languages.
 
 ### Common Voice 9
 

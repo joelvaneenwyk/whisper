@@ -1,12 +1,16 @@
+"""Transcribe module for whisper package."""
+
 import argparse
 import os
+import sys
 import traceback
 import warnings
 from typing import TYPE_CHECKING, List, Optional, Tuple, Union
+import logging
 
-import numpy as np
-import torch
-import tqdm
+import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import tqdm  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 
 from .audio import (
     FRAMES_PER_SECOND,
@@ -145,9 +149,8 @@ def transcribe(
             decode_options["language"] = "en"
         else:
             if verbose:
-                print(
-                    "Detecting language using up to the first 30 seconds. Use `--language` to specify the language"
-                )
+                print("""\
+Detecting language using up to the first 30 seconds. Use `--language` to specify the language""")
             mel_segment = pad_or_trim(mel, N_FRAMES).to(model.device).to(dtype)
             _, probs = model.detect_language(mel_segment)
             decode_options["language"] = max(probs, key=probs.get)
@@ -174,7 +177,9 @@ def transcribe(
         seek_points.append(0)
     if len(seek_points) % 2 == 1:
         seek_points.append(content_frames)
-    seek_clips: List[Tuple[int, int]] = list(zip(seek_points[::2], seek_points[1::2]))
+    seek_clips: List[Tuple[int, int]] = list(
+        zip(seek_points[::2], seek_points[1::2], strict=False)
+    )
 
     punctuation = "\"'“¿([{-\"'.。,，!！?？:：”)]}、"
 
@@ -436,8 +441,7 @@ def transcribe(
                     # skip silence before any possible hallucination that is surrounded
                     # by silence or more hallucinations
                     hal_last_end = last_speech_timestamp
-                    for si in range(len(current_segments)):
-                        segment = current_segments[si]
+                    for si, segment in enumerate(current_segments):
                         if not segment["words"]:
                             continue
                         if is_segment_anomaly(segment):
@@ -480,7 +484,7 @@ def transcribe(
                     print(make_safe(line))
 
             # if a segment is instantaneous or does not contain text, clear it
-            for i, segment in enumerate(current_segments):
+            for _i, segment in enumerate(current_segments):
                 if segment["start"] == segment["end"] or segment["text"].strip() == "":
                     segment["text"] = ""
                     segment["tokens"] = []
@@ -512,8 +516,10 @@ def transcribe(
     )
 
 
-def cli():
+def cli() -> int:
     from . import available_models
+
+    logging.basicConfig(level=logging.DEBUG)
 
     def valid_model_name(name):
         if name in available_models() or os.path.exists(name):
@@ -523,6 +529,7 @@ def cli():
         )
 
     # fmt: off
+    # pylint: disable=line-too-long
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("audio", nargs="+", type=str, help="audio file(s) to transcribe")
     parser.add_argument("--model", default="turbo", type=valid_model_name, help="name of the Whisper model to use")
@@ -607,15 +614,52 @@ def cli():
         warnings.warn("--max_line_count has no effect without --max_line_width")
     if args["max_words_per_line"] and args["max_line_width"]:
         warnings.warn("--max_words_per_line has no effect with --max_line_width")
-    writer_args = {arg: args.pop(arg) for arg in word_options}
+
+    def _get_audio_processor(audio_writer_args):
+        def _process_audio_file(audio_file_path):
+            if isinstance(audio_file_path, str):
+                output_file = audio_file_path.replace(
+                    os.path.splitext(audio_file_path)[1], ".out"
+                )
+
+                if os.path.exists(output_file):
+                    logging.getLogger().warning(
+                        "Skipped '%s' as transcript already exists", audio_file_path
+                    )
+                    return None
+
+            try:
+                logging.getLogger().info("Transcribing %s", audio_file_path)
+                result = transcribe(
+                    model, audio_file_path, temperature=temperature, **args
+                )
+                writer(result, audio_file_path, **audio_writer_args)
+                return result
+            except Exception:  # pylint: disable=broad-except
+                logging.getLogger().error(
+                    "Failed to transcribe %s", audio_file_path, exc_info=True
+                )
+                return None
+
+        return _process_audio_file
+
+    _process_audio = _get_audio_processor({arg: args.pop(arg) for arg in word_options})
+
     for audio_path in args.pop("audio"):
         try:
-            result = transcribe(model, audio_path, temperature=temperature, **args)
-            writer(result, audio_path, **writer_args)
-        except Exception as e:
+            if isinstance(audio_path, str) and os.path.isdir(audio_path):
+                for root, _, files in os.walk(audio_path):
+                    for file in reversed(files):
+                        if file.endswith((".wav", ".mp3", ".flac", ".m4a")):
+                            _process_audio(os.path.join(root, file))
+            else:
+                _process_audio(audio_path)
+        except Exception as e:  # pylint: disable=broad-except
             traceback.print_exc()
             print(f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}")
 
+    return 0
+
 
 if __name__ == "__main__":
-    cli()
+    sys.exit(cli())

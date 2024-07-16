@@ -5,8 +5,10 @@ import urllib
 import warnings
 from typing import List, Optional, Union
 
-import torch
-from tqdm import tqdm
+import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+from tqdm import (  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+    tqdm,
+)
 
 from .audio import load_audio, log_mel_spectrogram, pad_or_trim
 from .decoding import DecodingOptions, DecodingResult, decode, detect_language
@@ -14,7 +16,53 @@ from .model import ModelDimensions, Whisper
 from .transcribe import transcribe
 from .version import __version__
 
-_MODELS = {
+
+def _getSupportedModels(models: dict[str, str]) -> dict[str, str]:
+    """Filter models down to what is currently supported."""
+
+    max_vram = 0
+    try:
+        from nvidia_smi import (  # type: ignore  # pylint: disable=import-error,import-outside-toplevel
+            nvmlDeviceGetCount,
+            nvmlDeviceGetHandleByIndex,
+            nvmlDeviceGetMemoryInfo,
+            nvmlInit,
+        )
+
+        nvmlInit()
+
+        device_count = nvmlDeviceGetCount()
+        for i in range(device_count):
+            handle = nvmlDeviceGetHandleByIndex(i)
+            info = nvmlDeviceGetMemoryInfo(handle)
+            # name = nvidia_smi.nvmlDeviceGetName(handle)
+            # free = 100*info.free/info.total
+            # info.total, info.free, info.used
+            max_vram = max(max_vram, info.total)
+    except Exception:  # pylint: disable=broad-except
+        pass
+
+    vram: dict[str, int] = {
+        "base": 2,
+        "large": 16,
+        "medium": 8,
+        "small": 4,
+        "tiny": 2,
+    }
+    supported_models: dict[str, str] = {}
+    for model_name in models.keys():
+        url = models[model_name]
+        model_class = model_name.split(".")[0].split("-")[0]
+        required_vram = (vram.get(model_class) or 0) * 1024**3
+        if max_vram > 0 and required_vram > 0 and required_vram > max_vram:
+            continue
+        supported_models[model_name] = url
+
+    return supported_models
+
+
+# pylint: disable=line-too-long
+_ALL_MODELS = {
     "tiny.en": "https://openaipublic.azureedge.net/main/whisper/models/d3dd57d32accea0b295c96e26691aa14d8822fac7d9d27d5dc00b4ca2826dd03/tiny.en.pt",
     "tiny": "https://openaipublic.azureedge.net/main/whisper/models/65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9/tiny.pt",
     "base.en": "https://openaipublic.azureedge.net/main/whisper/models/25a8566e1d0c1e2231d1c762132cd20e0f96a85d16145c3a00adf5d1ac670ead/base.en.pt",
@@ -30,6 +78,7 @@ _MODELS = {
     "large-v3-turbo": "https://openaipublic.azureedge.net/main/whisper/models/aff26ae408abcba5fbf8813c21e62b0941638c5f6eebfb145be0c9839262a19a/large-v3-turbo.pt",
     "turbo": "https://openaipublic.azureedge.net/main/whisper/models/aff26ae408abcba5fbf8813c21e62b0941638c5f6eebfb145be0c9839262a19a/large-v3-turbo.pt",
 }
+_MODELS = _getSupportedModels(_ALL_MODELS)
 
 # base85-encoded (n_layers, n_heads) boolean arrays indicating the cross-attention heads that are
 # highly correlated to the word-level timing, i.e. the alignment between audio and text tokens.
@@ -66,7 +115,7 @@ def _download(url: str, root: str, in_memory: bool) -> Union[bytes, str]:
         if hashlib.sha256(model_bytes).hexdigest() == expected_sha256:
             return model_bytes if in_memory else download_target
         else:
-            warnings.warn(
+            warnings.warn(  # noqa: B028
                 f"{download_target} exists, but the SHA256 checksum does not match; re-downloading the file"
             )
 
@@ -103,7 +152,7 @@ def available_models() -> List[str]:
 def load_model(
     name: str,
     device: Optional[Union[str, torch.device]] = None,
-    download_root: str = None,
+    download_root: str | None = None,
     in_memory: bool = False,
 ) -> Whisper:
     """
@@ -145,9 +194,9 @@ def load_model(
         )
 
     with (
-        io.BytesIO(checkpoint_file) if in_memory else open(checkpoint_file, "rb")
-    ) as fp:
-        checkpoint = torch.load(fp, map_location=device)
+        io.BytesIO(checkpoint_file) if in_memory else open(checkpoint_file, "rb") as fp
+    ):
+        checkpoint = torch.load(fp, map_location=device, weights_only=False)
     del checkpoint_file
 
     dims = ModelDimensions(**checkpoint["dims"])

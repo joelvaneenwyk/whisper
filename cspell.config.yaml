@@ -1,0 +1,12 @@
+version: '0.2'
+ignorePaths:
+  - data/*.json
+dictionaryDefinitions:
+  - name: whisper
+    path: .github/config/whisper-openai.dict
+    addWords: true
+dictionaries:
+  - whisper
+words: []
+ignoreWords: []
+import: []

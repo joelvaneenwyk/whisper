@@ -1,11 +1,13 @@
+"""Utilities for audio processing, including loading audio files and computing Mel spectrograms."""
+
 import os
 from functools import lru_cache
 from subprocess import CalledProcessError, run
 from typing import Optional, Union
 
-import numpy as np
-import torch
-import torch.nn.functional as F
+import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import torch.nn.functional as F  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 
 from .utils import exact_div
 

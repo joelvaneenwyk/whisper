@@ -1,11 +1,15 @@
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-import numpy as np
-import torch
-import torch.nn.functional as F
-from torch import Tensor
-from torch.distributions import Categorical
+import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import torch.nn.functional as F  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+from torch import (
+    Tensor,  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+)
+from torch.distributions import (
+    Categorical,  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+)
 
 from .audio import CHUNK_LENGTH
 from .tokenizer import Tokenizer, get_tokenizer
@@ -65,7 +69,11 @@ def detect_language(
     language_probs = [
         {
             c: language_token_probs[i, j].item()
-            for j, c in zip(tokenizer.all_language_tokens, tokenizer.all_language_codes)
+            for j, c in zip(
+                tokenizer.all_language_tokens,
+                tokenizer.all_language_codes,
+                strict=False,
+            )
         }
         for i in range(n_audio)
     ]
@@ -138,7 +146,6 @@ class Inference:
 
     def cleanup_caching(self) -> None:
         """Clean up any resources or hooks after decoding is finished"""
-        pass
 
 
 class PyTorchInference(Inference):
@@ -199,7 +206,7 @@ class MaximumLikelihoodRanker(SequenceRanker):
     def rank(self, tokens: List[List[Tensor]], sum_logprobs: List[List[float]]):
         def scores(logprobs, lengths):
             result = []
-            for logprob, length in zip(logprobs, lengths):
+            for logprob, length in zip(logprobs, lengths, strict=False):
                 if self.length_penalty is None:
                     penalty = length
                 else:
@@ -210,7 +217,10 @@ class MaximumLikelihoodRanker(SequenceRanker):
 
         # get the sequence with the highest score
         lengths = [[len(t) for t in s] for s in tokens]
-        return [np.argmax(scores(p, l)) for p, l in zip(sum_logprobs, lengths)]
+        return [
+            np.argmax(scores(p, length))
+            for p, length in zip(sum_logprobs, lengths, strict=False)
+        ]
 
 
 class TokenDecoder:
@@ -339,7 +349,9 @@ class BeamSearchDecoder(TokenDecoder):
             for j in range(self.beam_size):
                 idx = i * self.beam_size + j
                 prefix = tokens[idx].tolist()
-                for logprob, token in zip(*logprobs[idx].topk(self.beam_size + 1)):
+                for logprob, token in zip(
+                    *logprobs[idx].topk(self.beam_size + 1), strict=False
+                ):
                     new_logprob = (sum_logprobs[idx] + logprob).item()
                     sequence = tuple(prefix + [token.item()])
                     scores[sequence] = new_logprob
@@ -367,7 +379,7 @@ class BeamSearchDecoder(TokenDecoder):
         # add newly finished sequences to self.finished_sequences
         assert len(self.finished_sequences) == len(finished_sequences)
         for previously_finished, newly_finished in zip(
-            self.finished_sequences, finished_sequences
+            self.finished_sequences, finished_sequences, strict=False
         ):
             for seq in sorted(newly_finished, key=newly_finished.get, reverse=True):
                 if len(previously_finished) >= self.max_candidates:
@@ -381,15 +393,15 @@ class BeamSearchDecoder(TokenDecoder):
         )
         return tokens, completed
 
-    def finalize(self, preceding_tokens: Tensor, sum_logprobs: Tensor):
-        # collect all finished sequences, including patience, and add unfinished ones if not enough
+    def finalize(self, tokens: Tensor, sum_logprobs: Tensor):
+        """Collect finished sequences, including patience, and add unfinished ones if not enough."""
         sum_logprobs = sum_logprobs.cpu()
         for i, sequences in enumerate(self.finished_sequences):
             if (
                 len(sequences) < self.beam_size
             ):  # when not enough sequences are finished
                 for j in list(np.argsort(sum_logprobs[i]))[::-1]:
-                    sequence = preceding_tokens[i, j].tolist() + [self.eot]
+                    sequence = tokens[i, j].tolist() + [self.eot]
                     sequences[tuple(sequence)] = sum_logprobs[i][j].item()
                     if len(sequences) >= self.beam_size:
                         break
@@ -726,7 +738,7 @@ class DecodingTask:
                     audio_features=features, language=language, language_probs=probs
                 )
                 for features, language, probs in zip(
-                    audio_features, languages, language_probs
+                    audio_features, languages, language_probs, strict=False
                 )
             ]
 
@@ -753,12 +765,16 @@ class DecodingTask:
 
         # select the top-ranked sample in each group
         selected = self.sequence_ranker.rank(tokens, sum_logprobs)
-        tokens: List[List[int]] = [t[i].tolist() for i, t in zip(selected, tokens)]
+        tokens: List[List[int]] = [
+            t[i].tolist() for i, t in zip(selected, tokens, strict=False)
+        ]
         texts: List[str] = [tokenizer.decode(t).strip() for t in tokens]
 
-        sum_logprobs: List[float] = [lp[i] for i, lp in zip(selected, sum_logprobs)]
+        sum_logprobs: List[float] = [
+            lp[i] for i, lp in zip(selected, sum_logprobs, strict=False)
+        ]
         avg_logprobs: List[float] = [
-            lp / (len(t) + 1) for t, lp in zip(tokens, sum_logprobs)
+            lp / (len(t) + 1) for t, lp in zip(tokens, sum_logprobs, strict=False)
         ]
 
         fields = (
@@ -784,7 +800,7 @@ class DecodingTask:
                 compression_ratio=compression_ratio(text),
             )
             for text, language, tokens, features, avg_logprob, no_speech_prob in zip(
-                *fields
+                *fields, strict=False
             )
         ]
 
@@ -793,7 +809,7 @@ class DecodingTask:
 def decode(
     model: "Whisper",
     mel: Tensor,
-    options: DecodingOptions = DecodingOptions(),
+    options: DecodingOptions | None = None,
     **kwargs,
 ) -> Union[DecodingResult, List[DecodingResult]]:
     """
@@ -818,9 +834,11 @@ def decode(
     if single := mel.ndim == 2:
         mel = mel.unsqueeze(0)
 
-    if kwargs:
-        options = replace(options, **kwargs)
+    out = options or DecodingOptions()
 
-    result = DecodingTask(model, options).run(mel)
+    if kwargs:
+        out = replace(out, **kwargs)
+
+    result = DecodingTask(model, out).run(mel)
 
     return result[0] if single else result

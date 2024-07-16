@@ -4,10 +4,12 @@ import numpy as np
 import torch
 
 try:
-    import triton
-    import triton.language as tl
-except ImportError:
-    raise RuntimeError("triton import failed; try `pip install --pre triton`")
+    import triton  # type: ignore[import-untyped]
+    import triton.language as tl  # type: ignore[import-untyped]
+except ImportError as importError:
+    raise RuntimeError(
+        "triton import failed; try `pip install --pre triton`"
+    ) from importError
 
 
 @triton.jit

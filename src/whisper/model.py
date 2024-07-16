@@ -165,7 +165,7 @@ class ResidualAttentionBlock(nn.Module):
         kv_cache: Optional[dict] = None,
     ):
         x = x + self.attn(self.attn_ln(x), mask=mask, kv_cache=kv_cache)[0]
-        if self.cross_attn:
+        if self.cross_attn and self.cross_attn_ln:
             x = x + self.cross_attn(self.cross_attn_ln(x), xa, kv_cache=kv_cache)[0]
         x = x + self.mlp(self.mlp_ln(x))
         return x
@@ -275,14 +275,19 @@ class Whisper(nn.Module):
         all_heads[self.dims.n_text_layer // 2 :] = True
         self.register_buffer("alignment_heads", all_heads.to_sparse(), persistent=False)
 
-    def set_alignment_heads(self, dump: bytes):
+    def set_alignment_heads(self, dump: bytes) -> None:
         array = np.frombuffer(
             gzip.decompress(base64.b85decode(dump)), dtype=bool
         ).copy()
-        mask = torch.from_numpy(array).reshape(
-            self.dims.n_text_layer, self.dims.n_text_head
-        )
-        self.register_buffer("alignment_heads", mask.to_sparse(), persistent=False)
+        try:
+            mask = torch.from_numpy(array).reshape(
+                self.dims.n_text_layer, self.dims.n_text_head
+            )
+            self.register_buffer("alignment_heads", mask.to_sparse(), persistent=False)
+        except TypeError as te:
+            raise RuntimeError("""\
+Failed to set model alignment heads.
+This is probably due to mismatched 'numpy' versions.""") from te
 
     def embed_audio(self, mel: torch.Tensor):
         return self.encoder(mel)

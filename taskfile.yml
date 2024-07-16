@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  REDIRECT_TO_NULL: '{{ if eq OS "windows" }}> nul 2>&1{{ else }}>/dev/null{{ end }}'
+  RUN: '{{ if eq OS "windows" }}cmd.exe /D /E:ON /C{{ else }}bash -c{{ end }}'
+  TARGET_DIR: D:/Media/Audio/Recordings/REC_FILE/FOLDER01
+
+dotenv: [.env]
+
+tasks:
+  default:
+    cmds:
+      # - task: transcribe-input
+      - cmd: rye sync
+      - cmd: |
+          mklink /D \
+            "{{ joinPath .TASKFILE_DIR "input" }}" \
+            "{{ fromSlash .TARGET_DIR }}"
+      - cmd: |
+          rye run whisper \
+            --language="English" \
+            --threads=16 \
+            --output_dir="{{ joinPath .TASKFILE_DIR "input" }}" \
+            "{{ joinPath .TASKFILE_DIR "input" }}"
+
+  run:
+    deps: [sync]
+    cmds:
+      - rye run whisper {{.CLI_ARGS | default "--help"}}
+
+  transcribe-file:
+    internal: true
+    silent: false
+    requires:
+      vars: [INPUT_FILE]
+    label: 'transcribe {{.INPUT_FILE}}'
+    desc: Transcribes the provided audio file.
+    sources:
+      - '{{.INPUT_FILE | toSlash}}'
+    generates:
+      - '{{regexReplaceAll "\\.(mp3|flac)+" .INPUT_FILE ".out" | toSlash}}'
+    cmds:
+      - cmd: |
+          rye run whisper \
+            --language="English" \
+            --threads=16 \
+            --output_dir="{{ toSlash .INPUT_FILE | dir }}" \
+            "{{ toSlash .INPUT_FILE }}"
+
+  transcribe-files:
+    internal: true
+    requires:
+      vars: [INPUT_FILES]
+    vars:
+      TRANSFORMED_FILE_LIST:  |
+        {{ range ( splitLines .INPUT_FILES | uniq | sortAlpha | reverse ) -}}
+          {{ if not (contains . ".out") }}{{.}}{{ end }}
+        {{ end -}}
+    cmds:
+      - for: { var: TRANSFORMED_FILE_LIST, as: FILE }
+        task: transcribe-file
+        vars:
+          INPUT_FILE: '{{ trim .FILE | toSlash }}'
+
+  transcribe-directory:
+    requires:
+      vars: [INPUT_DIRECTORY]
+    vars:
+      FILES:
+        sh: >-
+          {{joinPath "C:/" "Program Files" "Git" "usr" "bin" "find.exe" | shellQuote}}
+          {{.INPUT_DIRECTORY | default (joinPath .TASKFILE_DIR "tests") | shellQuote}}
+    cmds:
+      - task: transcribe-files
+        vars:
+          INPUT_FILES:
+            ref: .FILES
+
+  transcribe-input:
+    cmds:
+      - task: transcribe-directory
+        vars: { INPUT_DIRECTORY: './input/' }
+
+  transcribe:
+    desc: Transcribe audio files
+    cmds:
+      - task: transcribe-file
+        vars:
+          INPUT_DIRECTORY: '{{.CLI_ARGS | default (joinPath .TASKFILE_DIR "tests") | shellQuote}}'
+
+  build:
+    deps: [sync]
+    sources:
+      - src/whisper/**/*.py
+    generates:
+      - openai_whisper.egg-info/*
+      - dist/openai_whisper_jve-*.tar.gz
+      - dist/openai_whisper_jve-*-py3-none-any.whl
+    cmds:
+      - rye build
+
+  sync:
+    sources:
+      - pyproject.toml
+    generates:
+      - .venv/**/*
+    cmds:
+      - cmd: rye sync --no-lock
+
+  test:
+    deps: [build]
+    aliases: [tt]
+    desc: Transcribe audio test files
+    cmds:
+      - rye run whisper -- tests/jfk.flac
+
+  format:
+    desc: Format all files
+    aliases: [fmt]
+    deps: [rye-format, npm-prettier-format]
+    cmds:
+      - cmd: rye run pre-commit run --all-files
+
+  upgrade:
+    desc: Upgrade packages
+    aliases: [u]
+    deps: []
+    cmds:
+      - cmd: rye run pre-commit autoupdate
+
+  rye-format:
+    deps: [sync]
+    desc: Format all Python source files
+    cmds:
+      - cmd: rye format .
+
+  npm-prettier-format:
+    desc: Format all files using Prettier
+    aliases: [prettier]
+    deps: [npm-clean]
+    internal: true
+    silent: true
+    cmds:
+      - defer: { task: npm-clean }
+      - cmd: |
+          npm init -y {{.REDIRECT_TO_NULL}}
+        ignore_error: true
+      - cmd: |
+          npm install \
+            prettier@latest \
+            @prettier/plugin-xml \
+            prettier-plugin-toml \
+            {{.REDIRECT_TO_NULL}}
+      - cmd: | # shell
+          "{{ joinPath .TASKFILE_DIR "node_modules" ".bin" "prettier" }}" \
+            --single-quote \
+            --plugin @prettier/plugin-xml \
+            --plugin prettier-plugin-toml \
+            --write \
+            "{{ .TASKFILE_DIR }}"
+
+  npm-clean:
+    internal: true
+    silent: true
+    status:
+      - test ! -f package.json
+      - test ! -f package-lock.json
+      - test ! -d node_modules
+    cmds:
+      - cmd: |
+          rm -rf node_modules package.json package-lock.json
+        platforms: [linux, darwin]
+      - cmd: |
+          cmd.exe /D /E:ON /C rmdir /s /q node_modules {{.REDIRECT_TO_NULL}}
+        platforms: [windows]
+        ignore_error: true
+      - cmd: |
+          cmd.exe /D /E:ON /C del package.json package-lock.json {{.REDIRECT_TO_NULL}}
+        platforms: [windows]
+        ignore_error: true
+      - echo "Removed left-over files from running 'npm' locally."

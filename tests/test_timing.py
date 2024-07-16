@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-import scipy.ndimage
+import scipy.ndimage  # type: ignore[import-untyped]
 import torch
 
 from whisper.timing import dtw_cpu, dtw_cuda, median_filter

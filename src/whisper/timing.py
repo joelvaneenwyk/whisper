@@ -231,13 +231,13 @@ def find_alignment(
     end_times = jump_times[word_boundaries[1:]]
     word_probabilities = [
         np.mean(text_token_probs[i:j])
-        for i, j in zip(word_boundaries[:-1], word_boundaries[1:])
+        for i, j in zip(word_boundaries[:-1], word_boundaries[1:], strict=False)
     ]
 
     return [
         WordTiming(word, tokens, start, end, probability)
         for word, tokens, start, end, probability in zip(
-            words, word_tokens, start_times, end_times, word_probabilities
+            words, word_tokens, start_times, end_times, word_probabilities, strict=False
         )
     ]
 
@@ -321,7 +321,7 @@ def add_word_timestamps(
     time_offset = segments[0]["seek"] * HOP_LENGTH / SAMPLE_RATE
     word_index = 0
 
-    for segment, text_tokens in zip(segments, text_tokens_per_segment):
+    for segment, text_tokens in zip(segments, text_tokens_per_segment, strict=False):
         saved_tokens = 0
         words = []
 
