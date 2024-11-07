@@ -13,12 +13,18 @@ dotenv: [.env]
 tasks:
   default:
     cmds:
-      # - task: transcribe-input
-      - cmd: rye sync
+      - task: transcribe-input
+
+  transcribe-input:
+    deps: [sync]
+    cmds:
       - cmd: |
-          mklink /D \
-            "{{ joinPath .TASKFILE_DIR "input" }}" \
-            "{{ fromSlash .TARGET_DIR }}"
+          if [ ! -d "{{ joinPath .TASKFILE_DIR "input" }}" ]; then
+            cmd.exe /d /c \
+              mklink /D \
+                "{{ joinPath .TASKFILE_DIR "input" }}" \
+                "{{ fromSlash .TARGET_DIR }}"
+          fi
       - cmd: |
           rye run whisper \
             --language="English" \
@@ -79,7 +85,7 @@ tasks:
           INPUT_FILES:
             ref: .FILES
 
-  transcribe-input:
+  transcribe-input-directory:
     cmds:
       - task: transcribe-directory
         vars: { INPUT_DIRECTORY: './input/' }
@@ -108,7 +114,7 @@ tasks:
     generates:
       - .venv/**/*
     cmds:
-      - cmd: rye sync --no-lock
+      - cmd: rye sync
 
   test:
     deps: [build]

@@ -7,6 +7,7 @@ arxiv
 asttokens
 asyncio
 autoregressive
+autoupdate
 BLEU
 certifi
 cfgv
@@ -49,6 +50,7 @@ JUGMK
 Kahneman
 keepdim
 Kincaid
+kwargs
 letzeburgesch
 Libri
 lingala
@@ -71,6 +73,7 @@ medfilt
 mels
 mergeable
 minversion
+mklink
 mpmath
 mypy
 ncols
@@ -110,6 +113,7 @@ pywin
 pyyaml
 pyzmq
 scipy
+sdpa
 segmentations
 setuptools
 shona
