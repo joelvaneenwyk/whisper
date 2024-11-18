@@ -6,7 +6,7 @@ version: '3'
 vars:
   REDIRECT_TO_NULL: '{{ if eq OS "windows" }}> nul 2>&1{{ else }}>/dev/null{{ end }}'
   RUN: '{{ if eq OS "windows" }}cmd.exe /D /E:ON /C{{ else }}bash -c{{ end }}'
-  TARGET_DIR: D:/Media/Audio/Recordings/REC_FILE/FOLDER01
+  TARGET_DIR: D:/Media/Audio/Recordings
 
 dotenv: [.env]
 
