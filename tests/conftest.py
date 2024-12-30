@@ -1,6 +1,5 @@
 import random as rand
 
-import numpy
 import pytest
 
 
@@ -11,4 +10,8 @@ def pytest_configure(config):
 @pytest.fixture
 def random():
     rand.seed(42)
-    numpy.random.seed(42)
+    try:
+        import numpy
+        numpy.random.seed(42)
+    except ImportError:
+        pass
