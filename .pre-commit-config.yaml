@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v5.0.0
     hooks:
       - id: end-of-file-fixer
         types: [file, python]
@@ -17,7 +17,7 @@ repos:
         args:
           ['--profile', 'black', '-l', '88', '--trailing-comma', '--multi-line', '3']
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.5
+    rev: v0.8.4
     hooks:
       - id: ruff
       - id: ruff-format
