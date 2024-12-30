@@ -1,4 +1,5 @@
 # Custom Dictionary Words
+acodec
 addinivalue
 addopts
 Airtable
@@ -12,6 +13,8 @@ asyncio
 autoregressive
 autoupdate
 BLEU
+BUBBLESORT
+cancelation
 certifi
 cffi
 cfgv
@@ -43,6 +46,7 @@ exceptiongroup
 faroese
 figsize
 filelock
+filterbank
 flac
 Fleurs
 fname
@@ -53,6 +57,7 @@ gelu
 GELU
 getdefaultencoding
 Gonigal
+hann
 idna
 imshow
 iniconfig
@@ -88,16 +93,21 @@ mels
 mergeable
 minversion
 mklink
+mobilisation
 mpmath
 mypy
 nccl
 ncols
+ndarray
 ndim
 ndimage
 networkx
 newaxis
+nignored
 nodeenv
+nopython
 nospeech
+nostdin
 notimestamps
 Noto
 numba
@@ -113,6 +123,7 @@ openmp
 pacman
 parso
 pathspec
+pbar
 pexpect
 pixi
 platformdirs
@@ -137,6 +148,7 @@ pywin
 pyyaml
 pyzmq
 randn
+savez
 scipy
 sdist
 sdpa
@@ -148,8 +160,11 @@ softmax
 startoflm
 startofprev
 startoftranscript
+stft
+STFT
 subword
 subwords
+supercedes
 sympy
 TASKFILE
 tdqm
