@@ -1,12 +1,12 @@
 """Transcribe module for whisper package."""
 
 import argparse
+import logging
 import os
 import sys
 import traceback
 import warnings
 from typing import TYPE_CHECKING, List, Optional, Tuple, Union
-import logging
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]

@@ -12,6 +12,7 @@ def random():
     rand.seed(42)
     try:
         import numpy
+
         numpy.random.seed(42)
     except ImportError:
         pass
