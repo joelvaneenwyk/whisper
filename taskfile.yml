@@ -26,7 +26,7 @@ tasks:
                 "{{ fromSlash .TARGET_DIR }}"
           fi
       - cmd: |
-          rye run whisper \
+          uv run whisper \
             --language="English" \
             --threads=16 \
             --output_dir="{{ joinPath .TASKFILE_DIR "input" }}" \
@@ -35,7 +35,7 @@ tasks:
   run:
     deps: [sync]
     cmds:
-      - rye run whisper {{.CLI_ARGS | default "--help"}}
+      - uv run whisper {{.CLI_ARGS | default "--help"}}
 
   transcribe-file:
     internal: true
@@ -50,7 +50,7 @@ tasks:
       - '{{regexReplaceAll "\\.(mp3|flac)+" .INPUT_FILE ".out" | toSlash}}'
     cmds:
       - cmd: |
-          rye run whisper \
+          uv run whisper \
             --language="English" \
             --threads=16 \
             --output_dir="{{ toSlash .INPUT_FILE | dir }}" \
@@ -106,7 +106,7 @@ tasks:
       - dist/openai_whisper_jve-*.tar.gz
       - dist/openai_whisper_jve-*-py3-none-any.whl
     cmds:
-      - rye build
+      - uv build
 
   sync:
     sources:
@@ -115,34 +115,34 @@ tasks:
       - .venv/**/*
       - requirements*.lock
     cmds:
-      - cmd: rye sync
+      - cmd: uv sync
 
   test:
     deps: [build]
     aliases: [tt]
     desc: Transcribe audio test files
     cmds:
-      - rye run whisper -- tests/jfk.flac
+      - uv run whisper -- tests/jfk.flac
 
   format:
     desc: Format all files
     aliases: [fmt]
-    deps: [rye-format, npm-prettier-format]
+    deps: [uv-format, npm-prettier-format]
     cmds:
-      - cmd: rye run pre-commit run --all-files
+      - cmd: uv run pre-commit run --all-files
 
   upgrade:
     desc: Upgrade packages
     aliases: [u]
     deps: []
     cmds:
-      - cmd: rye run pre-commit autoupdate
+      - cmd: uv run pre-commit autoupdate
 
-  rye-format:
+  uv-format:
     deps: [sync]
     desc: Format all Python source files
     cmds:
-      - cmd: rye format .
+      - cmd: uv format .
 
   npm-prettier-format:
     desc: Format all files using Prettier
