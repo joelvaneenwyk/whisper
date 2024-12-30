@@ -36,6 +36,7 @@ docutils
 dotenv
 dtype
 elle
+emscripten
 endoftext
 Espanso
 exceptiongroup
@@ -137,6 +138,7 @@ pyyaml
 pyzmq
 randn
 scipy
+sdist
 sdpa
 segmentations
 setuptools
@@ -184,3 +186,4 @@ ylim
 ylims
 yminorticklabels
 yticks
+zipp
