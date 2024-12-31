@@ -85,12 +85,7 @@ url = "https://download.pytorch.org/whl/cu124"
 explicit = true
 
 [tool.ruff]
-include = [
-    "pyproject.toml",
-    "src/**/*.py",
-    "tests/**/*.py",
-    "notebooks/*.ipynb",
-]
+include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py", "notebooks/*.ipynb"]
 
 # Set the maximum line length
 line-length = 88
