@@ -12,9 +12,6 @@ jobs:
 
   pre-commit:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ['3.11']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,27 +22,10 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           version: "latest"
-          enable-cache: true
-          cache-suffix: "${{ matrix.python-version }}"
 
-      - name: Setup Python v${{ matrix.python-version }}
-        if: steps.setup-uv.outputs.cache-hit != 'true'
-        run: uv python pin ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        if: steps.setup-uv.outputs.cache-hit != 'true'
+      - name: Lint Python
         run: |
-          uv sync
-
-      - name: Cache pre-commit
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-|${{ matrix.python-version }}|${{ hashFiles('.pre-commit-config.yaml') }}
-
-      - name: Lint
-        run: |
-          rye run pre-commit run --all-files
+          uv run pre-commit run --all-files
 
       - name: Lint GitHub Actions
         uses: eifinger/actionlint-action@v1
@@ -66,20 +46,9 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           version: "latest"
-          enable-cache: true
-          cache-suffix: "${{ matrix.python-version }}"
-
-      - name: Setup Python v${{ matrix.python-version }}
-        if: steps.setup-uv.outputs.cache-hit != 'true'
-        run: uv python pin ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        if: steps.setup-uv.outputs.cache-hit != 'true'
-        run: |
-          uv sync
 
       - run: >-
-          uv run pytest
+          uv run --python="${{ matrix.python-version }}" pytest
           --durations=0
           -vv
           -k "not test_transcribe or test_transcribe[tiny] or test_transcribe[tiny.en]"
