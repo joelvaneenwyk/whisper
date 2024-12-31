@@ -21,15 +21,15 @@ jobs:
           text: ${{ github.event.head_commit.message }}
           regex: '^Release ([^ ]+)'
 
-      - uses: eifinger/setup-rye@v4
-        id: setup-rye
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v5
         with:
-          enable-cache: true
+          version: "latest"
 
       - name: Install dependencies
-        if: steps.setup-rye.outputs.cache-hit != 'true'
+        if: steps.setup-uv.outputs.cache-hit != 'true'
         run: |
-          rye sync --no-lock
+          uv sync
 
       - name: Release
         if: ${{ steps.regex-match.outputs.match != '' }}
@@ -39,9 +39,10 @@ jobs:
 
       - name: Build and publish
         if: ${{ steps.regex-match.outputs.match != '' }}
+        continue-on-error: true
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          python setup.py sdist
-          twine upload dist/*
+          uv build
+          uv run twine upload dist/*

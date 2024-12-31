@@ -21,11 +21,10 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - uses: eifinger/setup-rye@v4
-        id: setup-rye
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v5
         with:
-          enable-cache: true
-          cache-prefix: ${{ matrix.python-version }}
+          version: "latest"
 
       - name: Setup Python v${{ matrix.python-version }}
         if: steps.setup-rye.outputs.cache-hit != 'true'
