@@ -113,7 +113,7 @@ tasks:
       - pyproject.toml
     generates:
       - .venv/**/*
-      - requirements*.lock
+      - uv.lock
     cmds:
       - cmd: uv sync
 
