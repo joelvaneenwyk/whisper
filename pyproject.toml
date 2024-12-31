@@ -13,10 +13,11 @@ dependencies = [
     "pandas>=2",
     "scipy>=1",
     "torchaudio>=2",
-    "pyyaml>=6.0.2",
+    "torch>=2",
+    "pyyaml>=6",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    # Used by the normalizers module
-    "more-itertools>=10.5.0",
+    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "nvidia-cuda-runtime-cu12>=12.4.127; platform_system != 'Darwin'",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9,<4"
@@ -76,19 +77,16 @@ index-strategy = "unsafe-best-match"
 link-mode = "copy"
 
 [tool.uv.sources]
-torch = [
-    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
-]
-torchaudio = [
-    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
-]
+torch = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
+torchaudio = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
 torchvision = [
     { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
 ]
-triton = [
-    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
-]
+triton = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
 pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
+
+[[tool.uv.index]]
+url = "https://pypi.ngc.nvidia.com/"
 
 [[tool.uv.index]]
 name = "pytorch-gpu"
