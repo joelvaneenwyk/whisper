@@ -31,13 +31,21 @@ jobs:
         run: |
           uv sync
 
+      - name: Build
+        run: |
+          uv build
+
+      - name: Test
+        run: |
+          uv test
+
       - name: Release
         if: ${{ steps.regex-match.outputs.match != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.regex-match.outputs.group1 }}
 
-      - name: Build and publish
+      - name: Publish
         if: ${{ steps.regex-match.outputs.match != '' }}
         continue-on-error: true
         env:

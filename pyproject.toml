@@ -17,8 +17,9 @@ dependencies = [
     "torch>=2",
     "pyyaml>=6",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "more-itertools>=10.5.0", # Used by the normalizers module
     "nvidia-cuda-runtime-cu12>=12.4.127; platform_system != 'Darwin'",
+    "ffmpeg>=1.4",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9,<4"
@@ -64,6 +65,7 @@ dev-dependencies = [
     "pyright>=1.1.390",
     "pytest>=8.3.4",
     "ruff>=0.8.1",
+    "twine>=6.0.1",
     "types-colorama>=0.4.15.20240311",
     "types-pillow>=10.2.0.20240822",
     "types-pygments>=2.18.0.20240506",
