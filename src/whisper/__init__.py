@@ -1,6 +1,6 @@
 import hashlib
-import logging
 import io
+import logging
 import os
 import urllib
 import warnings
@@ -207,5 +207,7 @@ def load_model(
     if alignment_heads is not None:
         model.set_alignment_heads(alignment_heads)
 
-    logging.getLogger().info(f"Loaded model '{name}' with dimensions '{dims}' for device '{device}'")
+    logging.getLogger().info(
+        f"Loaded model '{name}' with dimensions '{dims}' for device '{device}'"
+    )
     return model.to(device)
