@@ -60,6 +60,7 @@ GELU
 getdefaultencoding
 Gonigal
 hann
+hbenl
 idna
 imshow
 iniconfig
@@ -77,6 +78,7 @@ Libri
 linecap
 linejoin
 lingala
+littlefoxteam
 littleutils
 LIUM
 llvmlite
