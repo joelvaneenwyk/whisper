@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         if: steps.setup-uv.outputs.cache-hit != 'true'
         run: |
-          uv sync --no-lock
+          uv sync
 
       - name: Cache pre-commit
         uses: actions/cache@v4
@@ -76,7 +76,7 @@ jobs:
       - name: Install dependencies
         if: steps.setup-uv.outputs.cache-hit != 'true'
         run: |
-          uv sync --no-lock
+          uv sync
 
       - run: >-
           uv run pytest
