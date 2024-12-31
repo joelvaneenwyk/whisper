@@ -995,7 +995,7 @@ wheels = [
 
 [[package]]
 name = "openai-whisper-jve"
-version = "0.1.0"
+version = "20240930"
 source = { editable = "." }
 dependencies = [
     { name = "more-itertools" },
@@ -1009,7 +1009,7 @@ dependencies = [
     { name = "tiktoken" },
     { name = "torch", version = "2.6.0.dev20241230", source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.6.0.dev20241230+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform != 'darwin'" },
-    { name = "torchaudio", version = "2.6.0.dev20241230+cpu", source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torchaudio", version = "2.6.0.dev20241230", source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torchaudio", version = "2.6.0.dev20241230+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform != 'darwin'" },
     { name = "tqdm" },
     { name = "triton", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
@@ -1882,7 +1882,7 @@ wheels = [
 
 [[package]]
 name = "torchaudio"
-version = "2.6.0.dev20241230+cpu"
+version = "2.6.0.dev20241230"
 source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }
 resolution-markers = [
     "python_full_version >= '3.12' and sys_platform == 'darwin'",
@@ -1894,11 +1894,16 @@ dependencies = [
     { name = "torch", version = "2.6.0.dev20241230", source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }, marker = "sys_platform == 'darwin'" },
 ]
 wheels = [
-    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230%2Bcpu-cp310-cp310-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230%2Bcpu-cp311-cp311-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230%2Bcpu-cp312-cp312-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230%2Bcpu-cp313-cp313-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230%2Bcpu-cp39-cp39-linux_x86_64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp310-cp310-linux_aarch64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp310-cp310-macosx_11_0_arm64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp311-cp311-linux_aarch64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp311-cp311-macosx_11_0_arm64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp312-cp312-linux_aarch64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp312-cp312-macosx_11_0_arm64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp313-cp313-linux_aarch64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp313-cp313-macosx_11_0_arm64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp39-cp39-linux_aarch64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cpu/torchaudio-2.6.0.dev20241230-cp39-cp39-macosx_11_0_arm64.whl" },
 ]
 
 [[package]]

@@ -1,7 +1,8 @@
 [project]
 name = "openai-whisper-jve"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Robust Speech Recognition via Large-Scale Weak Supervision"
+license = { file = "LICENSE" }
 authors = [
     { name = "OpenAI" },
     { name = "Joel Van Eenwyk", email = "joel.vaneenwyk@gmail.com" },
@@ -27,7 +28,7 @@ whisper = "whisper.transcribe:cli"
 
 [tool.hatch.version]
 path = "src/whisper/version.py"
-pattern = "__version__ = '{version}'"
+pattern = "__version__ = \"(?P<version>[^']+)\""
 
 [build-system]
 build-backend = "hatchling.build"
