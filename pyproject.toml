@@ -7,17 +7,17 @@ authors = [
     { name = "Joel Van Eenwyk", email = "joel.vaneenwyk@gmail.com" },
 ]
 dependencies = [
-    "more-itertools>=10",
-    "setuptools-rust>=1",
     "tiktoken>=0.8",
     "tqdm>=4,<5",
     "numba>=0.60",
     "pandas>=2",
     "scipy>=1",
     "torchaudio>=2",
+    "pyyaml>=6.0.2",
+    "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.9,<3.13"
+requires-python = ">=3.9,<4"
 
 [project.scripts]
 whisper = "whisper.transcribe:cli"
@@ -75,31 +75,30 @@ link-mode = "copy"
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch", marker = "platform_system != 'Darwin'" },
-    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
 ]
 torchaudio = [
-    { index = "pytorch", marker = "platform_system != 'Darwin'" },
-    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
 ]
 torchvision = [
-    { index = "pytorch", marker = "platform_system != 'Darwin'" },
-    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
 ]
 triton = [
-    { index = "pytorch", marker = "platform_system != 'Darwin'" },
-    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
 ]
+pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
 
 [[tool.uv.index]]
-name = "pytorch"
-url = "https://download.pytorch.org/whl/cu124"
+name = "pytorch-gpu"
+url = "https://download.pytorch.org/whl/nightly/cu126"
 explicit = true
+prerelease = "allow"
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
+url = "https://download.pytorch.org/whl/nightly/cpu"
+explicit = false
+prerelease = "allow"
 
 [tool.ruff]
 include = [
