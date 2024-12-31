@@ -516,10 +516,10 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
     )
 
 
-def cli() -> int:
-    from . import available_models
+def _cli() -> int:
+    logging.getLogger().info("Parsing arguments and checking for available models.")
 
-    logging.basicConfig(level=logging.DEBUG)
+    from . import available_models
 
     def valid_model_name(name):
         if name in available_models() or os.path.exists(name):
@@ -656,9 +656,24 @@ def cli() -> int:
                 _process_audio(audio_path)
         except Exception as e:  # pylint: disable=broad-except
             traceback.print_exc()
-            print(f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}")
+            logging.getLogger().warning(
+                f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}"
+            )
 
     return 0
+
+
+def cli() -> int:
+    try:
+        logging.basicConfig(level=logging.DEBUG)
+        return _cli()
+    except KeyboardInterrupt:
+        logging.getLogger().warning("Interrupted by user. Exiting gracefully.")
+        return 1
+    except Exception as e:  # pylint: disable=broad-except
+        traceback.print_exc()
+        logging.getLogger().error(f"Error: {e}")
+        return 2
 
 
 if __name__ == "__main__":
