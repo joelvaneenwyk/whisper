@@ -122,6 +122,7 @@ tasks:
     aliases: [tt]
     desc: Transcribe audio test files
     cmds:
+      - uv run python -c "import torch; print(torch.cuda.is_available())"
       - uv run whisper -- tests/jfk.flac
 
   format:
