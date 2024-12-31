@@ -24,7 +24,7 @@ def pytest_runtest_setup(item):
         try:
             import torch
 
-            if not torch.cuda.is_available() or torch.cuda.device_count() < 1:
+            if not torch.cuda.is_available():
                 pytest.skip("Requires at least one CUDA device.")
         except Exception:
             pytest.skip("PyTorch is not installed.")
