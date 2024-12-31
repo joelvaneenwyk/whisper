@@ -74,18 +74,40 @@ index-strategy = "unsafe-best-match"
 link-mode = "copy"
 
 [tool.uv.sources]
-torch = [{ index = "pytorch" }]
-torchaudio = [{ index = "pytorch" }]
-torchvision = [{ index = "pytorch" }]
-triton = [{ index = "pytorch" }]
+torch = [
+    { index = "pytorch", marker = "platform_system != 'Darwin'" },
+    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+]
+torchaudio = [
+    { index = "pytorch", marker = "platform_system != 'Darwin'" },
+    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+]
+torchvision = [
+    { index = "pytorch", marker = "platform_system != 'Darwin'" },
+    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+]
+triton = [
+    { index = "pytorch", marker = "platform_system != 'Darwin'" },
+    { index = "pytorch-cpu", marker = "platform_system == 'Darwin'" },
+]
 
 [[tool.uv.index]]
 name = "pytorch"
 url = "https://download.pytorch.org/whl/cu124"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
-include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py", "notebooks/*.ipynb"]
+include = [
+    "pyproject.toml",
+    "src/**/*.py",
+    "tests/**/*.py",
+    "notebooks/*.ipynb",
+]
 
 # Set the maximum line length
 line-length = 88
