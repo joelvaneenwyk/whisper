@@ -4,6 +4,7 @@ addinivalue
 addopts
 Airtable
 allclose
+anyio
 appnope
 arange
 argmax
@@ -19,6 +20,7 @@ certifi
 cffi
 cfgv
 choco
+cmplr
 Colab
 colorama
 colwidth
@@ -72,6 +74,8 @@ Kincaid
 kwargs
 letzeburgesch
 Libri
+linecap
+linejoin
 lingala
 littleutils
 LIUM
@@ -156,6 +160,7 @@ segmentations
 setuptools
 shona
 sinhala
+sniffio
 softmax
 startoflm
 startofprev
@@ -165,8 +170,10 @@ STFT
 subword
 subwords
 supercedes
+sycl
 sympy
 TASKFILE
+tcmlib
 tdqm
 testpaths
 tiktoken
@@ -193,6 +200,8 @@ WEBVTT
 winlibs
 Wujec
 xlabel
+xlink
+xtick
 xticklabels
 xticks
 yaxis
@@ -200,5 +209,6 @@ ylabel
 ylim
 ylims
 yminorticklabels
+ytick
 yticks
 zipp
