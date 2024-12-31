@@ -14,7 +14,7 @@ dependencies = [
     "numba>=0.60",
     "pandas>=2",
     "scipy>=1",
-    "torchaudio>=2.5.1",
+    "torchaudio>=2",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9,<3.13"
@@ -36,7 +36,6 @@ requires = [
     "numpy>=2",
     "packaging>=23.1",
     "pybind11>=2.6.2",
-    "pyyaml>=6.0",
     "setuptools>=68.0.0",
     "typing-extensions>=4.7.0",
     "wheel>=0.40.0",
@@ -70,11 +69,6 @@ dev-dependencies = [
     "types-tabulate>=0.9.0.20240106",
     "types-tqdm>=4.67.0.20241119",
 ]
-extra-index-url = [
-    # We are going to define the dev environment as latest
-    # supported CUDA, and allow CI to handle the others.
-    "https://download.pytorch.org/whl/nightly",
-]
 prerelease = "allow"
 index-strategy = "unsafe-best-match"
 link-mode = "copy"
@@ -87,8 +81,8 @@ triton = [{ index = "pytorch" }]
 
 [[tool.uv.index]]
 name = "pytorch"
-url = "https://download.pytorch.org/whl/nightly"
-explicit = false
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
 
 [tool.ruff]
 include = [
