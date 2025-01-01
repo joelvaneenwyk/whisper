@@ -54,11 +54,21 @@ packages = ["src/whisper"]
 
 [tool.uv]
 managed = true
+# https://github.com/astral-sh/uv/pull/10067
 # required-platforms = [
 #     "sys_platform == 'darwin' and platform_machine == 'x86_64'",
 #     "sys_platform == 'win32' and platform_machine == 'x86_64'",
 #     "sys_platform == 'linux' and platform_machine == 'x86_64'"
 # ]
+environments = [
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin'",
+    "sys_platform == 'linux'",
+]
+package = true
+prerelease = "allow"
+index-strategy = "unsafe-best-match"
+link-mode = "copy"
 dev-dependencies = [
     "flake8>=7.1.1",
     "ipykernel>=6.29.5",
@@ -80,9 +90,6 @@ dev-dependencies = [
     "types-tabulate>=0.9.0.20240106",
     "types-tqdm>=4.67.0.20241119",
 ]
-prerelease = "allow"
-index-strategy = "unsafe-best-match"
-link-mode = "copy"
 
 [tool.uv.pip]
 universal = true
