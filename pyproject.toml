@@ -13,16 +13,16 @@ dependencies = [
     "numba>=0.60",
     "pandas>=2",
     "scipy>=1",
-    "torchaudio>=2",
-    "torch>=2",
+    "torchaudio>=2.5",
+    "torch>=2.5",
     "pyyaml>=6",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0", # Used by the normalizers module
-    "nvidia-cuda-runtime-cu12>=12.4.127; platform_system != 'Darwin'",
+    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform == 'win32'",
     "ffmpeg>=1.4",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.9,<4"
+requires-python = ">=3.10,<4"
 
 [project.scripts]
 whisper = "whisper.transcribe:cli"
@@ -54,6 +54,11 @@ packages = ["src/whisper"]
 
 [tool.uv]
 managed = true
+# required-platforms = [
+#     "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+#     "sys_platform == 'win32' and platform_machine == 'x86_64'",
+#     "sys_platform == 'linux' and platform_machine == 'x86_64'"
+# ]
 dev-dependencies = [
     "flake8>=7.1.1",
     "ipykernel>=6.29.5",
@@ -79,13 +84,26 @@ prerelease = "allow"
 index-strategy = "unsafe-best-match"
 link-mode = "copy"
 
+[tool.uv.pip]
+universal = true
+
 [tool.uv.sources]
-torch = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
-torchaudio = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
-torchvision = [
-    { index = "pytorch-gpu", marker = "platform_system != 'Darwin'" },
+torch = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
 ]
-triton = [{ index = "pytorch-gpu", marker = "platform_system != 'Darwin'" }]
+torchaudio = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+]
+torchvision = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+]
+triton = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+]
 pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
 
 [[tool.uv.index]]
@@ -99,8 +117,8 @@ prerelease = "allow"
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/nightly/cpu"
-explicit = false
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 prerelease = "allow"
 
 [tool.ruff]
