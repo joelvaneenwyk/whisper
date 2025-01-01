@@ -65,6 +65,7 @@ idna
 imshow
 iniconfig
 ipykernel
+ipynb
 ipython
 isort
 itertools
@@ -145,6 +146,7 @@ pycparser
 pyflakes
 pygments
 pylint
+pyproject
 pypy
 pyright
 pytest
