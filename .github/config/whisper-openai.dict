@@ -2,6 +2,7 @@
 acodec
 addinivalue
 addopts
+aint
 Airtable
 allclose
 anyio
@@ -13,8 +14,12 @@ asttokens
 asyncio
 autoregressive
 autoupdate
+bcoulda
+bimma
 BLEU
+bshoulda
 BUBBLESORT
+bwoulda
 cancelation
 certifi
 cffi
@@ -62,6 +67,7 @@ Gonigal
 hann
 hbenl
 idna
+ieth
 imshow
 iniconfig
 ipykernel
@@ -135,6 +141,7 @@ pexpect
 pixi
 platformdirs
 pluggy
+prefixers
 probs
 psutil
 ptyprocess
@@ -173,6 +180,7 @@ stft
 STFT
 subword
 subwords
+suffixers
 supercedes
 sycl
 sympy

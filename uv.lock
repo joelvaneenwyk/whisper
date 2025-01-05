@@ -1087,7 +1087,7 @@ dependencies = [
     { name = "torch", version = "2.5.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
     { name = "torch", version = "2.6.0.dev20241231+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform == 'win32'" },
     { name = "torchaudio", version = "2.5.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
-    { name = "torchaudio", version = "2.6.0.dev20241231+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform == 'win32'" },
+    { name = "torchaudio", version = "2.6.0.dev20250101+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform == 'win32'" },
     { name = "tqdm", marker = "sys_platform == 'darwin' or sys_platform == 'linux' or sys_platform == 'win32'" },
     { name = "triton", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
@@ -1998,7 +1998,7 @@ wheels = [
 
 [[package]]
 name = "torchaudio"
-version = "2.6.0.dev20241231+cu126"
+version = "2.6.0.dev20250101+cu126"
 source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }
 resolution-markers = [
     "python_full_version >= '3.12' and sys_platform == 'win32'",
@@ -2009,14 +2009,14 @@ dependencies = [
     { name = "torch", version = "2.6.0.dev20241231+cu126", source = { registry = "https://download.pytorch.org/whl/nightly/cu126" }, marker = "sys_platform == 'win32'" },
 ]
 wheels = [
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp310-cp310-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp310-cp310-win_amd64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp311-cp311-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp311-cp311-win_amd64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp312-cp312-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp312-cp312-win_amd64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp313-cp313-linux_x86_64.whl" },
-    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20241231%2Bcu126-cp313-cp313-win_amd64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp310-cp310-linux_x86_64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp310-cp310-win_amd64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp311-cp311-linux_x86_64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp311-cp311-win_amd64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp312-cp312-linux_x86_64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp312-cp312-win_amd64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp313-cp313-linux_x86_64.whl" },
+    { url = "https://download.pytorch.org/whl/nightly/cu126/torchaudio-2.6.0.dev20250101%2Bcu126-cp313-cp313-win_amd64.whl" },
 ]
 
 [[package]]

@@ -129,12 +129,7 @@ explicit = true
 prerelease = "allow"
 
 [tool.ruff]
-include = [
-    "pyproject.toml",
-    "src/**/*.py",
-    "tests/**/*.py",
-    "notebooks/*.ipynb",
-]
+include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py", "notebooks/*.ipynb"]
 
 # Set the maximum line length
 line-length = 88

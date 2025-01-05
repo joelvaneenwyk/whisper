@@ -21,7 +21,7 @@ jobs:
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
         with:
-          version: "latest"
+          version: 'latest'
 
       - name: Lint Python
         run: |
@@ -45,7 +45,7 @@ jobs:
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
         with:
-          version: "latest"
+          version: 'latest'
 
       - run: >-
           uv run --python="${{ matrix.python-version }}" pytest
