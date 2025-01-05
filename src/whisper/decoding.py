@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Sequence, Tupl
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import torch.nn.functional as F  # pylint: disable=import-error  # type: ignore[reportMissingImports]
-from torch import (
-    Tensor,  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+from torch import (  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+    Tensor,
 )
-from torch.distributions import (
-    Categorical,  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+from torch.distributions import (  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+    Categorical,
 )
 
 from .audio import CHUNK_LENGTH
