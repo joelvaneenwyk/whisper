@@ -6,11 +6,18 @@ import os
 import sys
 import traceback
 import warnings
+from datetime import datetime, timedelta
+from queue import Queue
+from sys import platform
+from time import sleep
 from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+import speech_recognition as sr
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import tqdm  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+
+import whisper
 
 from .audio import (
     FRAMES_PER_SECOND,
@@ -37,6 +44,9 @@ from .utils import (
 
 if TYPE_CHECKING:
     from .model import Whisper
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 def transcribe(
@@ -148,16 +158,14 @@ def transcribe(
         if not model.is_multilingual:
             decode_options["language"] = "en"
         else:
-            if verbose:
-                print("""\
+            LOGGER.info("""\
 Detecting language using up to the first 30 seconds. Use `--language` to specify the language""")
             mel_segment = pad_or_trim(mel, N_FRAMES).to(model.device).to(dtype)
             _, probs = model.detect_language(mel_segment)
             decode_options["language"] = max(probs, key=probs.get)
-            if verbose is not None:
-                print(
-                    f"Detected language: {LANGUAGES[decode_options['language']].title()}"
-                )
+            LOGGER.info(
+                f"Detected language: {LANGUAGES[decode_options['language']].title()}"
+            )
 
     language: str = decode_options["language"]
     task: str = decode_options.get("task", "transcribe")
@@ -479,11 +487,10 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
                 if last_word_end is not None:
                     last_speech_timestamp = last_word_end
 
-            if verbose:
-                for segment in current_segments:
-                    start, end, text = segment["start"], segment["end"], segment["text"]
-                    line = f"[{format_timestamp(start)} --> {format_timestamp(end)}] {text}"
-                    print(make_safe(line))
+            for segment in current_segments:
+                start, end, text = segment["start"], segment["end"], segment["text"]
+                line = f"[{format_timestamp(start)} --> {format_timestamp(end)}] {text}"
+                LOGGER.debug(make_safe(line))
 
             # if a segment is instantaneous or does not contain text, clear it
             for _i, segment in enumerate(current_segments):
@@ -519,7 +526,7 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
 
 
 def _cli() -> int:
-    logging.getLogger().info("Parsing arguments and checking for available models.")
+    LOGGER.info("Parsing arguments and checking for available models.")
 
     from . import available_models
 
@@ -533,7 +540,7 @@ def _cli() -> int:
     # fmt: off
     # pylint: disable=line-too-long
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument("audio", nargs="+", type=str, help="audio file(s) to transcribe")
+    parser.add_argument("audio", nargs="*", type=str, help="audio file(s) to transcribe")
     parser.add_argument("--model", default="turbo", type=valid_model_name, help="name of the Whisper model to use")
     parser.add_argument("--model_dir", type=str, default=None, help="the path to save model files; uses ~/.cache/whisper by default")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu", help="device to use for PyTorch inference")
@@ -571,6 +578,20 @@ def _cli() -> int:
     parser.add_argument("--threads", type=optional_int, default=0, help="number of threads used by torch for CPU inference; supercedes MKL_NUM_THREADS/OMP_NUM_THREADS")
     parser.add_argument("--clip_timestamps", type=str, default="0", help="comma-separated list start,end,start,end,... timestamps (in seconds) of clips to process, where the last end timestamp defaults to the end of the file")
     parser.add_argument("--hallucination_silence_threshold", type=optional_float, help="(requires --word_timestamps True) skip silent periods longer than this threshold (in seconds) when a possible hallucination is detected")
+
+    parser.add_argument("--non_english", action='store_true',
+                        help="Don't use the english model.")
+    parser.add_argument("--energy_threshold", default=1000,
+                        help="Energy level for mic to detect.", type=int)
+    parser.add_argument("--record_timeout", default=2,
+                        help="How real time the recording is in seconds.", type=float)
+    parser.add_argument("--phrase_timeout", default=3,
+                        help="How much empty space between recordings before we "
+                             "consider it a new line in the transcription.", type=float)
+    if 'linux' in sys.platform:
+        parser.add_argument("--default_microphone", default='pulse',
+                            help="Default microphone name for SpeechRecognition. "
+                                 "Run this with 'list' to view available Microphones.", type=str)
     # fmt: on
 
     args = parser.parse_args().__dict__
@@ -601,66 +622,198 @@ def _cli() -> int:
 
     model = load_model(model_name, device=device, download_root=model_dir)
 
-    writer = get_writer(output_format, output_dir)
-    word_options = [
-        "highlight_words",
-        "max_line_count",
-        "max_line_width",
-        "max_words_per_line",
-    ]
-    if not args["word_timestamps"]:
-        for option in word_options:
-            if args[option]:
-                parser.error(f"--{option} requires --word_timestamps True")
-    if args["max_line_count"] and not args["max_line_width"]:
-        warnings.warn("--max_line_count has no effect without --max_line_width")
-    if args["max_words_per_line"] and args["max_line_width"]:
-        warnings.warn("--max_words_per_line has no effect with --max_line_width")
+    def transcribe_microphone():
+        """Modified version from 'davabase' on GitHub.
 
-    def _get_audio_processor(audio_writer_args):
-        def _process_audio_file(audio_file_path):
-            if isinstance(audio_file_path, str):
-                output_file = audio_file_path.replace(
-                    os.path.splitext(audio_file_path)[1], ".out"
-                )
+        Source: https://github.com/davabase/whisper_real_time/blob/master/transcribe_demo.py
+        """
 
-                if os.path.exists(output_file):
-                    logging.getLogger().warning(
-                        "Skipped '%s' as transcript already exists", audio_file_path
+        # The last time a recording was retrieved from the queue.
+        phrase_time = None
+        # Thread safe Queue for passing data from the threaded recording callback.
+        data_queue = Queue()
+
+        def record_callback(_, audio: sr.AudioData) -> None:
+            """
+            Threaded callback function to receive audio data when recordings finish.
+            audio: An AudioData containing the recorded bytes.
+            """
+            # Grab the raw bytes and push it into the thread safe queue.
+            data = audio.get_raw_data()
+            data_queue.put(data)
+
+        # We use SpeechRecognizer to record our audio because it has a nice feature where it can detect when speech ends.
+        recorder = sr.Recognizer()
+        recorder.energy_threshold = args["energy_threshold"]
+        # Definitely do this, dynamic energy compensation lowers the energy threshold dramatically to a point where the SpeechRecognizer never stops recording.
+        recorder.dynamic_energy_threshold = False
+
+        # Important for linux users.
+        # Prevents permanent application hang and crash by using the wrong Microphone
+        if "linux" in platform:
+            mic_name = args["default_microphone"]
+            if not mic_name or mic_name == "list":
+                LOGGER.info("Available microphone devices are: ")
+                for index, name in enumerate(sr.Microphone.list_microphone_names()):
+                    LOGGER.info(f'Microphone with name "{name}" found')
+                return
+            else:
+                for index, name in enumerate(sr.Microphone.list_microphone_names()):
+                    if mic_name in name:
+                        source = sr.Microphone(sample_rate=16000, device_index=index)
+                        break
+        else:
+            source = sr.Microphone(sample_rate=16000)
+            LOGGER.info(f"Microphone: {source}")
+
+        audio_model = model
+
+        record_timeout = args["record_timeout"]
+        phrase_timeout = args["phrase_timeout"]
+
+        transcription = [""]
+
+        with source:
+            recorder.adjust_for_ambient_noise(source)
+
+        # Create a background thread that will pass us raw audio bytes.
+        # We could do this manually but SpeechRecognizer provides a nice helper.
+        recorder.listen_in_background(
+            source, record_callback, phrase_time_limit=record_timeout
+        )
+
+        # Cue the user that we're ready to go.
+        LOGGER.info("Model loaded.\n")
+
+        while True:
+            try:
+                now = datetime.utcnow()
+                # Pull raw recorded audio from the queue.
+                if not data_queue.empty():
+                    phrase_complete = False
+                    # If enough time has passed between recordings, consider the phrase complete.
+                    # Clear the current working audio buffer to start over with the new data.
+                    if phrase_time and now - phrase_time > timedelta(
+                        seconds=phrase_timeout
+                    ):
+                        phrase_complete = True
+                    # This is the last time we received new audio data from the queue.
+                    phrase_time = now
+
+                    # Combine audio data from queue
+                    audio_data = b"".join(data_queue.queue)
+                    data_queue.queue.clear()
+
+                    # Convert in-ram buffer to something the model can use directly without needing a temp file.
+                    # Convert data from 16 bit wide integers to floating point with a width of 32 bits.
+                    # Clamp the audio stream frequency to a PCM wavelength compatible default of 32768hz max.
+                    audio_np = (
+                        np.frombuffer(audio_data, dtype=np.int16).astype(np.float32)
+                        / 32768.0
+                    )
+
+                    # Read the transcription.
+                    result = audio_model.transcribe(
+                        audio_np, fp16=torch.cuda.is_available()
+                    )
+                    text = result["text"].strip()
+
+                    # If we detected a pause between recordings, add a new item to our transcription.
+                    # Otherwise edit the existing one.
+                    if phrase_complete:
+                        transcription.append(text)
+                    else:
+                        transcription[-1] = text
+
+                    # Clear the console to reprint the updated transcription.
+                    os.system("cls" if os.name == "nt" else "clear")
+                    for line in transcription:
+                        LOGGER.info(line)
+                    # Flush stdout.
+                    LOGGER.info("", end="", flush=True)
+                else:
+                    # Infinite loops are bad for processors, must sleep.
+                    sleep(0.25)
+            except KeyboardInterrupt:
+                break
+
+        LOGGER.info("\n\nTranscription:")
+        for line in transcription:
+            LOGGER.info(line)
+
+    def transcribe_audio(audio_file_paths: List[str]):
+        writer = get_writer(output_format, output_dir)
+        word_options = [
+            "highlight_words",
+            "max_line_count",
+            "max_line_width",
+            "max_words_per_line",
+        ]
+        if not args["word_timestamps"]:
+            for option in word_options:
+                if args[option]:
+                    parser.error(f"--{option} requires --word_timestamps True")
+        if args["max_line_count"] and not args["max_line_width"]:
+            warnings.warn("--max_line_count has no effect without --max_line_width")
+        if args["max_words_per_line"] and args["max_line_width"]:
+            warnings.warn("--max_words_per_line has no effect with --max_line_width")
+
+        def _get_audio_processor(audio_writer_args):
+            def _process_audio_file(audio_file_path):
+                if isinstance(audio_file_path, str):
+                    output_file = audio_file_path.replace(
+                        os.path.splitext(audio_file_path)[1], ".out"
+                    )
+
+                    if os.path.exists(output_file):
+                        LOGGER.warning(
+                            "Skipped '%s' as transcript already exists", audio_file_path
+                        )
+                        return None
+
+                try:
+                    LOGGER.info("Transcribing %s", audio_file_path)
+                    result = transcribe(
+                        model, audio_file_path, temperature=temperature, **args
+                    )
+                    writer(result, audio_file_path, **audio_writer_args)
+                    return result
+                except Exception:  # pylint: disable=broad-except
+                    LOGGER.error(
+                        "Failed to transcribe %s", audio_file_path, exc_info=True
                     )
                     return None
 
+            return _process_audio_file
+
+        _process_audio = _get_audio_processor(
+            {arg: args.pop(arg) for arg in word_options}
+        )
+
+        for audio_path in audio_file_paths:
             try:
-                logging.getLogger().info("Transcribing %s", audio_file_path)
-                result = transcribe(
-                    model, audio_file_path, temperature=temperature, **args
+                if isinstance(audio_path, str) and os.path.isdir(audio_path):
+                    for root, _, files in os.walk(audio_path):
+                        for file in reversed(files):
+                            if file.endswith((".wav", ".mp3", ".flac", ".m4a")):
+                                _process_audio(os.path.join(root, file))
+                else:
+                    _process_audio(audio_path)
+            except Exception as e:  # pylint: disable=broad-except
+                traceback.print_exc()
+                LOGGER.warning(
+                    f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}"
                 )
-                writer(result, audio_file_path, **audio_writer_args)
-                return result
-            except Exception:  # pylint: disable=broad-except
-                logging.getLogger().error(
-                    "Failed to transcribe %s", audio_file_path, exc_info=True
-                )
-                return None
 
-        return _process_audio_file
+    # Get all the args named "audio" into a list
+    audio_files = []
+    while args["audio"]:
+        audio_files += args["audio"].pop()
 
-    _process_audio = _get_audio_processor({arg: args.pop(arg) for arg in word_options})
-
-    for audio_path in args.pop("audio"):
-        try:
-            if isinstance(audio_path, str) and os.path.isdir(audio_path):
-                for root, _, files in os.walk(audio_path):
-                    for file in reversed(files):
-                        if file.endswith((".wav", ".mp3", ".flac", ".m4a")):
-                            _process_audio(os.path.join(root, file))
-            else:
-                _process_audio(audio_path)
-        except Exception as e:  # pylint: disable=broad-except
-            traceback.print_exc()
-            logging.getLogger().warning(
-                f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}"
-            )
+    if audio_files:
+        transcribe_audio(audio_files)
+    else:
+        transcribe_microphone()
 
     return 0
 
@@ -670,11 +823,11 @@ def cli() -> int:
         logging.basicConfig(level=logging.DEBUG)
         return _cli()
     except KeyboardInterrupt:
-        logging.getLogger().warning("Interrupted by user. Exiting gracefully.")
+        LOGGER.warning("Interrupted by user. Exiting gracefully.")
         return 1
     except Exception as e:  # pylint: disable=broad-except
         traceback.print_exc()
-        logging.getLogger().error(f"Error: {e}")
+        LOGGER.error(f"Error: {e}")
         return 2
 
 

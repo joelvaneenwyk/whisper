@@ -17,9 +17,11 @@ dependencies = [
     "torch>=2.5",
     "pyyaml>=6",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "more-itertools>=10.5.0", # Used by the normalizers module
     "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform == 'win32'",
     "ffmpeg>=1.4",
+    "speechrecognition>=3.13.0",
+    "pyaudio>=0.2.14",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10,<4"
