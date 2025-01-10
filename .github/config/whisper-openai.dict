@@ -85,8 +85,13 @@ Kincaid
 kwargs
 letzeburgesch
 libcublas
+libcuda
 libcudart
 libcudnn
+libcufft
+libcupti
+libcurand
+libcusolver
 libcusparse
 libcusparselt
 Libri

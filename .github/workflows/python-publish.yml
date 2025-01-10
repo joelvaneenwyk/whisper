@@ -34,7 +34,7 @@ jobs:
             libsndfile1 \
             portaudio19-dev
 
-      - name: Install the latest version of uv
+      - name: Install 'uv'
         uses: astral-sh/setup-uv@v5
         with:
           version: ${{ env.UV_VERSION }}

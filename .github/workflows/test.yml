@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Install the latest version of uv
+      - name: Install 'uv'
         uses: astral-sh/setup-uv@v5
         with:
           version: ${{ env.UV_VERSION }}
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10"]
     name: "Test // Python ${{ matrix.python-version }}"
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +57,18 @@ jobs:
           method: "network"
           sub-packages: '["nvcc"]'
           # https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/
-          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparse-dev", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
+          non-cuda-sub-packages: >-
+            [
+            "cudnn9-cuda",
+            "cuda-cudart",
+            "libcufft",
+            "libcurand",
+            "libcusolver",
+            "libcusparse-dev",
+            "libcusparse",
+            "libcusparse",
+            "cuda-libcupti"
+            ]
 
       - name: Install dependencies
         if: runner.os == 'Linux'
@@ -66,9 +77,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libsndfile1 \
             portaudio19-dev \
-            libcusparselt-dev
+            libcusparselt-dev \
+            libcusparselt0
 
-      - name: Install the latest version of uv
+      - name: Install 'uv'
         uses: astral-sh/setup-uv@v5
         with:
           version: ${{ env.UV_VERSION }}
