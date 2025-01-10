@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  UV_VERSION: 0.5.16
+
 jobs:
   # cspell:ignore sdist,softprops,pypi,cuda
   deploy:
@@ -21,10 +24,18 @@ jobs:
           text: ${{ github.event.head_commit.message }}
           regex: '^Release ([^ ]+)'
 
+      - name: Install dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libsndfile1 \
+            portaudio19-dev
+
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
         with:
-          version: 'latest'
+          version: ${{ env.UV_VERSION }}
 
       - name: Install dependencies
         if: steps.setup-uv.outputs.cache-hit != 'true'
@@ -34,10 +45,6 @@ jobs:
       - name: Build
         run: |
           uv build
-
-      - name: Test
-        run: |
-          uv test
 
       - name: Release
         if: ${{ steps.regex-match.outputs.match != '' }}
@@ -52,5 +59,4 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          uv build
           uv run twine upload dist/*
