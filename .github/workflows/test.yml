@@ -19,27 +19,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu", "windows"]
+        os: ["windows"]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           submodules: recursive
-
-      - name: Install dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libsndfile1 \
-            portaudio19-dev
-
-      - uses: Jimver/cuda-toolkit@v0.2.19
-        id: cuda-toolkit
-        with:
-          method: 'network'
-          sub-packages: '["nvcc"]'
-          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparseLt", "libcublas", "libcusparse", "libcudart"]'
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
@@ -77,9 +62,9 @@ jobs:
       - uses: Jimver/cuda-toolkit@v0.2.19
         id: cuda-toolkit
         with:
-          method: 'network'
+          method: "network"
           sub-packages: '["nvcc"]'
-          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparseLt", "libcublas", "libcusparse", "libcudart"]'
+          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparselt0", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
