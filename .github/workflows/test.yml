@@ -64,6 +64,7 @@ jobs:
         with:
           method: "network"
           sub-packages: '["nvcc"]'
+          # https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/
           non-cuda-sub-packages: '["cudnn9-cuda", "libcusparselt-dev", "libcusparse-dev", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
 
       - name: Install the latest version of uv

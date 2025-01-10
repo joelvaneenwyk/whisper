@@ -32,6 +32,7 @@ colwidth
 CORAAL
 cublas
 cuda
+cudart
 cudnn
 cufft
 cumsum
@@ -83,10 +84,11 @@ keepdim
 Kincaid
 kwargs
 letzeburgesch
-libcudnn
 libcublas
 libcudart
+libcudnn
 libcusparse
+libcusparselt
 Libri
 libsndfile
 linecap
