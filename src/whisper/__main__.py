@@ -1,5 +1,5 @@
 """Main module for whisper package."""
 
-from .transcribe import cli
+from .cli import cli
 
 cli()

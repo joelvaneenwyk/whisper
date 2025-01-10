@@ -27,7 +27,7 @@ readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10,<4"
 
 [project.scripts]
-whisper = "whisper.transcribe:cli"
+whisper = "whisper.cli:cli"
 
 [tool.hatch.version]
 path = "src/whisper/version.py"
