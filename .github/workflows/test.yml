@@ -32,7 +32,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libsndfile1 \
-            portaudio19-dev
+            portaudio19-dev \
+            libcudnn9-cuda-12
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
@@ -66,7 +67,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libsndfile1 \
-            portaudio19-dev
+            portaudio19-dev \
+            libcudnn9-cuda-12
 
       - uses: Jimver/cuda-toolkit@v0.2.19
         id: cuda-toolkit
