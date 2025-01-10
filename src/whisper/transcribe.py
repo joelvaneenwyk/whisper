@@ -746,6 +746,7 @@ def _cli() -> int:
             except KeyboardInterrupt:
                 break
 
+        os.system("cls" if os.name == "nt" else "clear")
         LOGGER.info("\n\nTranscription:")
         for line in transcription:
             LOGGER.info(line)
@@ -834,7 +835,7 @@ def _cli() -> int:
             except Exception as e:  # pylint: disable=broad-except
                 traceback.print_exc()
                 LOGGER.warning(
-                    f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}"
+                    "Skipping %s due to %s: %s", audio_file, type(e).__name__, str(e)
                 )
 
     audio_files = []
@@ -850,15 +851,16 @@ def _cli() -> int:
 
 
 def cli() -> int:
+    """Command-line interface for Whisper."""
     try:
         logging.basicConfig(level=logging.DEBUG)
         return _cli()
     except KeyboardInterrupt:
         LOGGER.warning("Interrupted by user. Exiting gracefully.")
         return 1
-    except Exception as e:  # pylint: disable=broad-except
+    except Exception:  # pylint: disable=broad-except
         traceback.print_exc()
-        LOGGER.error(f"Error: {e}")
+        LOGGER.exception("Whisper runtime error.")
         return 2
 
 
