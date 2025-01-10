@@ -84,6 +84,9 @@ Kincaid
 kwargs
 letzeburgesch
 libcudnn
+libcublas
+libcudart
+libcusparse
 Libri
 libsndfile
 linecap
