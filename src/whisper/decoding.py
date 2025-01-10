@@ -1,5 +1,15 @@
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import (
+    TYPE_CHECKING,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+    Any,
+)
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
@@ -296,7 +306,7 @@ class GreedyDecoder(TokenDecoder):
         tokens = torch.cat([tokens, next_tokens[:, None]], dim=-1)
 
         completed = (tokens[:, -1] == self.eot).all()
-        return tokens, completed
+        return tokens, bool(completed)
 
     def finalize(self, tokens: Tensor, sum_logprobs: Tensor):
         # make sure each sequence has at least one EOT token at the end
@@ -317,7 +327,7 @@ class BeamSearchDecoder(TokenDecoder):
         self.inference = inference
         self.patience = patience or 1.0
         self.max_candidates: int = round(beam_size * self.patience)
-        self.finished_sequences = None
+        self.finished_sequences: List[Any] | None = None
 
         assert (
             self.max_candidates > 0
@@ -392,7 +402,7 @@ class BeamSearchDecoder(TokenDecoder):
     def finalize(self, tokens: Tensor, sum_logprobs: Tensor):
         """Collect finished sequences, including patience, and add unfinished ones if not enough."""
         sum_logprobs = sum_logprobs.cpu()
-        for i, sequences in enumerate(self.finished_sequences):
+        for i, sequences in enumerate(self.finished_sequences or []):
             if (
                 len(sequences) < self.beam_size
             ):  # when not enough sequences are finished
@@ -402,14 +412,14 @@ class BeamSearchDecoder(TokenDecoder):
                     if len(sequences) >= self.beam_size:
                         break
 
-        tokens: List[List[Tensor]] = [
+        tokens_out: List[List[Tensor]] = [
             [torch.tensor(seq) for seq in sequences.keys()]
             for sequences in self.finished_sequences
         ]
-        sum_logprobs: List[List[float]] = [
+        sum_logprobs_out: List[List[float]] = [
             list(sequences.values()) for sequences in self.finished_sequences
         ]
-        return tokens, sum_logprobs
+        return tokens_out, sum_logprobs_out
 
 
 class LogitFilter:
@@ -569,7 +579,7 @@ class DecodingTask:
             max_initial_timestamp_index = None
             if options.max_initial_timestamp:
                 max_initial_timestamp_index = round(
-                    self.options.max_initial_timestamp / precision
+                    options.max_initial_timestamp / precision
                 )
             self.logit_filters.append(
                 ApplyTimestampRules(
@@ -592,7 +602,7 @@ class DecodingTask:
 
         return options
 
-    def _get_initial_tokens(self) -> Tuple[int]:
+    def _get_initial_tokens(self) -> Tuple[int, ...]:
         tokens = list(self.sot_sequence)
 
         if prefix := self.options.prefix:
@@ -621,7 +631,7 @@ class DecodingTask:
         return tuple(tokens)
 
     def _get_suppress_tokens(self) -> Tuple[int]:
-        suppress_tokens = self.options.suppress_tokens
+        suppress_tokens = self.options.suppress_tokens or []
 
         if isinstance(suppress_tokens, str):
             suppress_tokens = [int(t) for t in suppress_tokens.split(",")]
@@ -724,10 +734,10 @@ class DecodingTask:
         n_audio: int = mel.shape[0]
 
         audio_features: Tensor = self._get_audio_features(mel)  # encoder forward pass
-        tokens: Tensor = torch.tensor([self.initial_tokens]).repeat(n_audio, 1)
+        tokens_tensor: Tensor = torch.tensor([self.initial_tokens]).repeat(n_audio, 1)
 
         # detect language if requested, overwriting the language token
-        languages, language_probs = self._detect_language(audio_features, tokens)
+        languages, language_probs = self._detect_language(audio_features, tokens_tensor)
         if self.options.task == "lang_id":
             return [
                 DecodingResult(
@@ -739,38 +749,45 @@ class DecodingTask:
             ]
 
         # repeat text tensors by the group size, for beam search or best-of-n sampling
-        tokens = tokens.repeat_interleave(self.n_group, dim=0).to(audio_features.device)
+        tokens_interleaved = tokens_tensor.repeat_interleave(self.n_group, dim=0).to(
+            audio_features.device
+        )
 
         # call the main sampling loop
-        tokens, sum_logprobs, no_speech_probs = self._main_loop(audio_features, tokens)
+        tokens_processed, sum_logprobs, no_speech_probs = self._main_loop(
+            audio_features, tokens_interleaved
+        )
 
         # reshape the tensors to have (n_audio, n_group) as the first two dimensions
         audio_features = audio_features[:: self.n_group]
         no_speech_probs = no_speech_probs[:: self.n_group]
         assert audio_features.shape[0] == len(no_speech_probs) == n_audio
 
-        tokens = tokens.reshape(n_audio, self.n_group, -1)
+        tokens_reshaped = tokens_processed.reshape(n_audio, self.n_group, -1)
         sum_logprobs = sum_logprobs.reshape(n_audio, self.n_group)
 
         # get the final candidates for each group, and slice between the first sampled token and EOT
-        tokens, sum_logprobs = self.decoder.finalize(tokens, sum_logprobs)
-        tokens: List[List[Tensor]] = [
+        tokens_decoded, sum_logprobs = self.decoder.finalize(
+            tokens_reshaped, sum_logprobs
+        )
+        tokens_decoded_norm: List[List[Tensor]] = [
             [t[self.sample_begin : (t == tokenizer.eot).nonzero()[0, 0]] for t in s]
-            for s in tokens
+            for s in tokens_decoded
         ]
 
         # select the top-ranked sample in each group
-        selected = self.sequence_ranker.rank(tokens, sum_logprobs)
+        selected = self.sequence_ranker.rank(tokens_decoded_norm, sum_logprobs)
         tokens: List[List[int]] = [
-            t[i].tolist() for i, t in zip(selected, tokens, strict=False)
+            t[i].tolist() for i, t in zip(selected, tokens_decoded_norm, strict=False)
         ]
         texts: List[str] = [tokenizer.decode(t).strip() for t in tokens]
 
-        sum_logprobs: List[float] = [
+        sum_logprobs_2: List[float] = [
             lp[i] for i, lp in zip(selected, sum_logprobs, strict=False)
         ]
         avg_logprobs: List[float] = [
-            lp / (len(t) + 1) for t, lp in zip(tokens, sum_logprobs, strict=False)
+            lp / (len(t) + 1)
+            for t, lp in zip(tokens_decoded_norm, sum_logprobs_2, strict=False)
         ]
 
         fields = (
