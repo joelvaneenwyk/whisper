@@ -13,11 +13,9 @@ from time import sleep
 from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
-import speech_recognition as sr
+import speech_recognition as sr  # type: ignore[import-untyped]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import tqdm  # pylint: disable=import-error  # type: ignore[reportMissingImports]
-
-import whisper
 
 from .audio import (
     FRAMES_PER_SECOND,
@@ -164,7 +162,7 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
             _, probs = model.detect_language(mel_segment)
             decode_options["language"] = max(probs, key=probs.get)
             LOGGER.info(
-                f"Detected language: {LANGUAGES[decode_options['language']].title()}"
+                "Detected language: %s", LANGUAGES[decode_options["language"]].title()
             )
 
     language: str = decode_options["language"]
@@ -528,20 +526,20 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
 def _cli() -> int:
     LOGGER.info("Parsing arguments and checking for available models.")
 
-    from . import available_models
+    # fmt: off
+    # pylint: disable=line-too-long
+    parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument("audio", nargs="*", type=str, help="audio file(s) to transcribe")
 
-    def valid_model_name(name):
+    from . import available_models
+    def valid_model_name(name: str) -> str:
         if name in available_models() or os.path.exists(name):
             return name
         raise ValueError(
             f"model should be one of {available_models()} or path to a model checkpoint"
         )
-
-    # fmt: off
-    # pylint: disable=line-too-long
-    parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument("audio", nargs="*", type=str, help="audio file(s) to transcribe")
     parser.add_argument("--model", default="turbo", type=valid_model_name, help="name of the Whisper model to use")
+
     parser.add_argument("--model_dir", type=str, default=None, help="the path to save model files; uses ~/.cache/whisper by default")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu", help="device to use for PyTorch inference")
     parser.add_argument("--output_dir", "-o", type=str, default=".", help="directory to save the outputs")
@@ -588,6 +586,7 @@ def _cli() -> int:
     parser.add_argument("--phrase_timeout", default=3,
                         help="How much empty space between recordings before we "
                              "consider it a new line in the transcription.", type=float)
+
     if 'linux' in sys.platform:
         parser.add_argument("--default_microphone", default='pulse',
                             help="Default microphone name for SpeechRecognition. "
@@ -622,7 +621,7 @@ def _cli() -> int:
 
     model = load_model(model_name, device=device, download_root=model_dir)
 
-    def transcribe_microphone():
+    def transcribe_microphone() -> None:
         """Modified version from 'davabase' on GitHub.
 
         Source: https://github.com/davabase/whisper_real_time/blob/master/transcribe_demo.py
@@ -654,8 +653,8 @@ def _cli() -> int:
             mic_name = args["default_microphone"]
             if not mic_name or mic_name == "list":
                 LOGGER.info("Available microphone devices are: ")
-                for index, name in enumerate(sr.Microphone.list_microphone_names()):
-                    LOGGER.info(f'Microphone with name "{name}" found')
+                for _, name in enumerate(sr.Microphone.list_microphone_names()):
+                    LOGGER.info('Microphone with name "%s" found', name)
                 return
             else:
                 for index, name in enumerate(sr.Microphone.list_microphone_names()):
@@ -664,7 +663,7 @@ def _cli() -> int:
                         break
         else:
             source = sr.Microphone(sample_rate=16000)
-            LOGGER.info(f"Microphone: {source}")
+            LOGGER.info("Microphone: %s", source)
 
         audio_model = model
 
@@ -730,7 +729,7 @@ def _cli() -> int:
                     for line in transcription:
                         LOGGER.info(line)
                     # Flush stdout.
-                    LOGGER.info("", end="", flush=True)
+                    sys.stdout.flush()
                 else:
                     # Infinite loops are bad for processors, must sleep.
                     sleep(0.25)
