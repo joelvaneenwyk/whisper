@@ -17,7 +17,7 @@ repos:
         args:
           ['--profile', 'black', '-l', '88', '--trailing-comma', '--multi-line', '3']
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.0
+    rev: v0.9.1
     hooks:
       - id: ruff
       - id: ruff-format
