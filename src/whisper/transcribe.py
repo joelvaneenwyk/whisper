@@ -203,7 +203,7 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
         temperatures = (
             [temperature] if isinstance(temperature, (int, float)) else temperature
         )
-        decode_result = None
+        decode_result: DecodingResult | None = None
 
         for t in temperatures:
             kwargs = {**decode_options}
@@ -238,6 +238,9 @@ Detecting language using up to the first 30 seconds. Use `--language` to specify
                 needs_fallback = False  # silence
             if not needs_fallback:
                 break
+
+        if decode_result is None:
+            raise ValueError("Decoding failed for all temperatures")
 
         return decode_result
 
