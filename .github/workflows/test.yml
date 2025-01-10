@@ -64,7 +64,7 @@ jobs:
         with:
           method: "network"
           sub-packages: '["nvcc"]'
-          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparselt0", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
+          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparse-dev", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
