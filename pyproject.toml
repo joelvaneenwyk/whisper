@@ -17,8 +17,8 @@ dependencies = [
     "torch>=2.5",
     "pyyaml>=6",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0", # Used by the normalizers module
-    "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform == 'win32'",
+    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform != 'darwin'",
     "ffmpeg>=1.4",
     "speechrecognition>=3.13.0",
     "pyaudio>=0.2.14",
@@ -59,11 +59,11 @@ managed = true
 # https://github.com/astral-sh/uv/pull/10067
 # required-platforms = [
 #     "sys_platform == 'darwin' and platform_machine == 'x86_64'",
-#     "sys_platform == 'win32' and platform_machine == 'x86_64'",
+#     "sys_platform != 'darwin' and platform_machine == 'x86_64'",
 #     "sys_platform == 'linux' and platform_machine == 'x86_64'"
 # ]
 environments = [
-    "sys_platform == 'win32'",
+    "sys_platform != 'darwin'",
     "sys_platform == 'darwin'",
     "sys_platform == 'linux'",
 ]
@@ -100,20 +100,20 @@ universal = true
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
-    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+    { index = "pytorch-gpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'darwin'" },
 ]
 torchaudio = [
-    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
-    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+    { index = "pytorch-gpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'darwin'" },
 ]
 torchvision = [
-    { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
-    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+    { index = "pytorch-gpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'darwin'" },
 ]
 triton = [
     { index = "pytorch-gpu", marker = "sys_platform == 'win32'" },
-    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+    { index = "pytorch-cpu", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
 
@@ -133,7 +133,12 @@ explicit = true
 prerelease = "allow"
 
 [tool.ruff]
-include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py", "notebooks/*.ipynb"]
+include = [
+    "pyproject.toml",
+    "src/**/*.py",
+    "tests/**/*.py",
+    "notebooks/*.ipynb",
+]
 
 # Set the maximum line length
 line-length = 88
