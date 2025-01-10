@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 @torch.no_grad()
 def detect_language(
     model: "Whisper", mel: Tensor, tokenizer: Tokenizer = None
-) -> Tuple[Tensor, List[dict]]:
+) -> Tuple[Tensor, List[Dict[str, float]]]:
     """
     Detect the spoken language in the audio, and return them as list of strings, along with the ids
     of the most probable language tokens and the probability distribution over all language tokens.
@@ -77,10 +77,6 @@ def detect_language(
         }
         for i in range(n_audio)
     ]
-
-    if single:
-        language_tokens = language_tokens[0]
-        language_probs = language_probs[0]
 
     return language_tokens, language_probs
 

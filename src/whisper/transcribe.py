@@ -65,7 +65,7 @@ def transcribe(
     clip_timestamps: Union[str, List[float]] = "0",
     hallucination_silence_threshold: Optional[float] = None,
     **decode_options,
-):
+) -> dict:
     """
     Transcribe an audio file using Whisper
 
@@ -160,9 +160,16 @@ def transcribe(
 Detecting language using up to the first 30 seconds. Use `--language` to specify the language""")
             mel_segment = pad_or_trim(mel, N_FRAMES).to(model.device).to(dtype)
             _, probs = model.detect_language(mel_segment)
-            decode_options["language"] = max(probs, key=probs.get)
+
+            best_language, best_prob = max(
+                ((lang, prob[lang]) for prob in probs for lang in prob),
+                key=lambda x: x[1],
+            )
+            decode_options["language"] = best_language
             LOGGER.info(
-                "Detected language: %s", LANGUAGES[decode_options["language"]].title()
+                "Detected language: %s (%0.2f%%)",
+                LANGUAGES[decode_options["language"]].title(),
+                best_prob * 100,
             )
 
     language: str = decode_options["language"]
