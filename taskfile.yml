@@ -15,6 +15,23 @@ tasks:
     cmds:
       - task: transcribe-input
 
+  clean:
+    desc: Remove all generated files
+    cmds:
+      - cmd: taskkill /im python.exe /f
+        platforms: [windows]
+      - task: git-clean
+
+  git-clean:
+    internal: true
+    vars:
+      CLOSE_STDIN: '{{if eq OS "windows"}}<nul{{else}}0<&-{{end}}'
+    cmds:
+      - cmd: git add .
+      - cmd: git clean -xfd {{.CLOSE_STDIN}}
+        silent: true
+        ignore_error: true
+
   transcribe-input:
     deps: [sync]
     cmds:
