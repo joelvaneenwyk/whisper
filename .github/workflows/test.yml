@@ -54,7 +54,6 @@ jobs:
         uses: eifinger/actionlint-action@v1
 
   test:
-    needs: pre-commit
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
