@@ -51,21 +51,22 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Install dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libsndfile1 \
-            portaudio19-dev
-
       - uses: Jimver/cuda-toolkit@v0.2.19
         id: cuda-toolkit
         with:
           method: "network"
           sub-packages: '["nvcc"]'
           # https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/
-          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparselt-dev", "libcusparse-dev", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
+          non-cuda-sub-packages: '["cudnn9-cuda", "libcusparse-dev", "libcusparse", "libcublas", "libcusparse", "cuda-cudart"]'
+
+      - name: Install dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libsndfile1 \
+            portaudio19-dev \
+            libcusparselt-dev
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
