@@ -3,7 +3,7 @@ import os
 import re
 import sys
 import zlib
-from typing import Any, List, Optional, TextIO
+from typing import Any, List, Optional, TextIO, IO
 
 system_encoding = sys.getdefaultencoding()
 
@@ -85,7 +85,7 @@ def get_end(segments: List[dict]) -> Optional[float]:
 class ResultWriter:
     extension: str = "out"
 
-    def __init__(self, output_dir: str):
+    def __init__(self, output_dir: str | IO[str] | None = None) -> None:
         try:
             output_dir_int = str(output_dir.read())
         except Exception:  # pylint: disable=broad-except
