@@ -147,6 +147,7 @@ probs
 psutil
 ptyprocess
 pushto
+pyaudio
 pybind
 pycache
 pycodestyle
@@ -174,6 +175,7 @@ shona
 sinhala
 sniffio
 softmax
+speechrecognition
 startoflm
 startofprev
 startoftranscript
