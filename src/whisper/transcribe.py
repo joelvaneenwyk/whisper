@@ -811,15 +811,23 @@ def _cli() -> int:
                 _audio_processor_settings[key] = value
         _process_audio = _get_audio_processor(_audio_processor_settings)
 
+        audio_files: List[str] = []
         for audio_path in audio_file_paths:
+            if isinstance(audio_path, str) and os.path.isdir(audio_path):
+                for root, _, files in os.walk(audio_path):
+                    audio_files.extend(
+                        [
+                            os.path.join(root, file)
+                            for file in reversed(files)
+                            if file.endswith((".wav", ".mp3", ".flac", ".m4a"))
+                        ]
+                    )
+            elif os.path.exists(audio_path):
+                audio_files.append(os.path.abspath(audio_path))
+
+        for audio_file in audio_files:
             try:
-                if isinstance(audio_path, str) and os.path.isdir(audio_path):
-                    for root, _, files in os.walk(audio_path):
-                        for file in reversed(files):
-                            if file.endswith((".wav", ".mp3", ".flac", ".m4a")):
-                                _process_audio(os.path.join(root, file))
-                else:
-                    _process_audio(audio_path)
+                _process_audio(audio_file)
             except Exception as e:  # pylint: disable=broad-except
                 traceback.print_exc()
                 LOGGER.warning(
