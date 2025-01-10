@@ -14,13 +14,25 @@ env:
 
 jobs:
   pre-commit:
-    runs-on: windows-latest
-    name: Lint (Windows)
+    runs-on: ${{ matrix.os }}-latest
+    name: Lint // ${{ matrix.os == 'ubuntu' && 'Linux' || 'Windows' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["ubuntu", "windows"]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           submodules: recursive
+
+      - name: Install dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libsndfile1 \
+            portaudio19-dev
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v5
@@ -34,14 +46,14 @@ jobs:
       - name: Lint GitHub Actions
         uses: eifinger/actionlint-action@v1
 
-  whisper-test:
-    # needs: pre-commit
+  test:
+    needs: pre-commit
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.11', '3.12']
-    name: 'Test // Python ${{ matrix.python-version }}'
+        python-version: ["3.10", "3.11", "3.12"]
+    name: "Test // Python ${{ matrix.python-version }}"
     steps:
       - uses: actions/checkout@v4
         with:
