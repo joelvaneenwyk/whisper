@@ -14,14 +14,9 @@ import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissing
 import speech_recognition as sr  # type: ignore[import-untyped]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 
-from .transcribe import transcribe
 from .tokenizer import LANGUAGES, TO_LANGUAGE_CODE
-from .utils import (
-    get_writer,
-    optional_float,
-    optional_int,
-    str2bool,
-)
+from .transcribe import transcribe
+from .utils import get_writer, optional_float, optional_int, str2bool
 
 if TYPE_CHECKING:
     pass

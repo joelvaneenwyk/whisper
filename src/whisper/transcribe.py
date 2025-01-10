@@ -20,12 +20,7 @@ from .audio import (
 from .decoding import DecodingOptions, DecodingResult
 from .timing import add_word_timestamps
 from .tokenizer import LANGUAGES, get_tokenizer
-from .utils import (
-    exact_div,
-    format_timestamp,
-    get_end,
-    make_safe,
-)
+from .utils import exact_div, format_timestamp, get_end, make_safe
 
 if TYPE_CHECKING:
     from .model import Whisper
