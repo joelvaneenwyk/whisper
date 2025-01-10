@@ -83,6 +83,7 @@ keepdim
 Kincaid
 kwargs
 letzeburgesch
+libcudnn
 Libri
 libsndfile
 linecap
@@ -129,6 +130,7 @@ Noto
 numba
 numel
 numpy
+nvcc
 nvjitlink
 nvml
 nvrtc
