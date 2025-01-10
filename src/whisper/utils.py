@@ -3,7 +3,7 @@ import os
 import re
 import sys
 import zlib
-from typing import Any, List, Optional, TextIO, IO
+from typing import IO, Any, List, Optional, TextIO
 
 system_encoding = sys.getdefaultencoding()
 

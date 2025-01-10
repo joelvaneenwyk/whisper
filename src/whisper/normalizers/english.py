@@ -192,7 +192,9 @@ class EnglishNumberNormalizer:
             if current is None:
                 continue
 
-            next_is_numeric = next_word is not None and re.match(r"^\d+(\.\d+)?$", next_word)
+            next_is_numeric = next_word is not None and re.match(
+                r"^\d+(\.\d+)?$", next_word
+            )
             has_prefix = current[0] in self.prefixes
             current_without_prefix = current[1:] if has_prefix else current
             if re.match(r"^\d+(\.\d+)?$", current_without_prefix):

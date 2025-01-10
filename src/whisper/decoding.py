@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field, replace
 from typing import (
     TYPE_CHECKING,
+    Any,
     Dict,
     Iterable,
     List,
@@ -8,7 +9,6 @@ from typing import (
     Sequence,
     Tuple,
     Union,
-    Any,
 )
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
