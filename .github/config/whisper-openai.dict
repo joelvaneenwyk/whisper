@@ -83,6 +83,7 @@ Kincaid
 kwargs
 letzeburgesch
 Libri
+libsndfile
 linecap
 linejoin
 lingala
@@ -142,6 +143,7 @@ pexpect
 pixi
 platformdirs
 pluggy
+portaudio
 prefixers
 probs
 psutil
