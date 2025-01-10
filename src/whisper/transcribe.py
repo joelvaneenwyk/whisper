@@ -740,7 +740,7 @@ def _cli() -> int:
         for line in transcription:
             LOGGER.info(line)
 
-    def transcribe_audio(audio_file_paths: List[str]):
+    def transcribe_audio(audio_file_paths: List[str], settings: dict) -> None:
         writer = get_writer(output_format, output_dir)
         word_options = [
             "highlight_words",
@@ -748,13 +748,13 @@ def _cli() -> int:
             "max_line_width",
             "max_words_per_line",
         ]
-        if not args["word_timestamps"]:
+        if not settings["word_timestamps"]:
             for option in word_options:
-                if args[option]:
+                if settings[option]:
                     parser.error(f"--{option} requires --word_timestamps True")
-        if args["max_line_count"] and not args["max_line_width"]:
+        if settings["max_line_count"] and not settings["max_line_width"]:
             warnings.warn("--max_line_count has no effect without --max_line_width")
-        if args["max_words_per_line"] and args["max_line_width"]:
+        if settings["max_words_per_line"] and settings["max_line_width"]:
             warnings.warn("--max_words_per_line has no effect with --max_line_width")
 
         def _get_audio_processor(audio_writer_args):
@@ -773,9 +773,16 @@ def _cli() -> int:
                 try:
                     LOGGER.info("Transcribing %s", audio_file_path)
                     result = transcribe(
-                        model, audio_file_path, temperature=temperature, **args
+                        model,
+                        audio_file_path,
+                        temperature=temperature,
+                        **audio_writer_args,
                     )
-                    writer(result, audio_file_path, **audio_writer_args)
+                    writer_args = {}
+                    for key, value in settings.items():
+                        if key in word_options:
+                            writer_args[key] = value
+                    writer(result, audio_file_path, **writer_args)
                     return result
                 except Exception:  # pylint: disable=broad-except
                     LOGGER.error(
@@ -785,9 +792,17 @@ def _cli() -> int:
 
             return _process_audio_file
 
-        _process_audio = _get_audio_processor(
-            {arg: args.pop(arg) for arg in word_options}
-        )
+        _audio_processor_settings = {}
+        for key, value in settings.items():
+            if key not in word_options + [
+                "non_english",
+                "energy_threshold",
+                "record_timeout",
+                "phrase_timeout",
+                "default_microphone",
+            ]:
+                _audio_processor_settings[key] = value
+        _process_audio = _get_audio_processor(_audio_processor_settings)
 
         for audio_path in audio_file_paths:
             try:
@@ -804,13 +819,12 @@ def _cli() -> int:
                     f"Skipping {audio_path} due to {type(e).__name__}: {str(e)}"
                 )
 
-    # Get all the args named "audio" into a list
     audio_files = []
-    while args["audio"]:
-        audio_files += args["audio"].pop()
+    while "audio" in args and args["audio"]:
+        audio_files += args.pop("audio")
 
     if audio_files:
-        transcribe_audio(audio_files)
+        transcribe_audio(audio_files, args)
     else:
         transcribe_microphone()
 
