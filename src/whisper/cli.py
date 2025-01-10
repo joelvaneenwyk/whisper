@@ -8,38 +8,23 @@ from datetime import datetime, timedelta
 from queue import Queue
 from sys import platform
 from time import sleep
-from typing import TYPE_CHECKING, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, List
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import speech_recognition as sr  # type: ignore[import-untyped]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
-import tqdm  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 
-from .audio import (
-    FRAMES_PER_SECOND,
-    HOP_LENGTH,
-    N_FRAMES,
-    N_SAMPLES,
-    SAMPLE_RATE,
-    log_mel_spectrogram,
-    pad_or_trim,
-)
-from .decoding import DecodingOptions, DecodingResult
-from .timing import add_word_timestamps
-from .tokenizer import LANGUAGES, TO_LANGUAGE_CODE, get_tokenizer
+from .transcribe import transcribe
+from .tokenizer import LANGUAGES, TO_LANGUAGE_CODE
 from .utils import (
-    exact_div,
-    format_timestamp,
-    get_end,
     get_writer,
-    make_safe,
     optional_float,
     optional_int,
     str2bool,
 )
 
 if TYPE_CHECKING:
-    from .model import Whisper
+    pass
 
 
 LOGGER = logging.getLogger(__name__)

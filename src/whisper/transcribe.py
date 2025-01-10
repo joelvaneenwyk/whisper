@@ -1,19 +1,10 @@
 """Transcribe module for whisper package."""
 
-import argparse
 import logging
-import os
-import sys
-import traceback
 import warnings
-from datetime import datetime, timedelta
-from queue import Queue
-from sys import platform
-from time import sleep
 from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
-import speech_recognition as sr  # type: ignore[import-untyped]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import tqdm  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 
@@ -28,16 +19,12 @@ from .audio import (
 )
 from .decoding import DecodingOptions, DecodingResult
 from .timing import add_word_timestamps
-from .tokenizer import LANGUAGES, TO_LANGUAGE_CODE, get_tokenizer
+from .tokenizer import LANGUAGES, get_tokenizer
 from .utils import (
     exact_div,
     format_timestamp,
     get_end,
-    get_writer,
     make_safe,
-    optional_float,
-    optional_int,
-    str2bool,
 )
 
 if TYPE_CHECKING:
