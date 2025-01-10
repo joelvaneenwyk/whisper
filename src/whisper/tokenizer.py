@@ -139,7 +139,7 @@ class Tokenizer:
     sot_sequence: Tuple[int] = ()
     special_tokens: Dict[str, int] = field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for special in self.encoding.special_tokens_set:
             special_token = self.encoding.encode_single_token(special)
             self.special_tokens[special] = special_token
@@ -223,7 +223,7 @@ class Tokenizer:
         raise KeyError(f"Language {language} not found in tokenizer.")
 
     @cached_property
-    def all_language_tokens(self) -> Tuple[int]:
+    def all_language_tokens(self) -> Tuple[int, ...]:
         result = []
         for token, token_id in self.special_tokens.items():
             if token.strip("<|>") in LANGUAGES:
@@ -231,15 +231,15 @@ class Tokenizer:
         return tuple(result)[: self.num_languages]
 
     @cached_property
-    def all_language_codes(self) -> Tuple[str]:
+    def all_language_codes(self) -> Tuple[str, ...]:
         return tuple(self.decode([_l]).strip("<|>") for _l in self.all_language_tokens)
 
     @cached_property
-    def sot_sequence_including_notimestamps(self) -> Tuple[int]:
+    def sot_sequence_including_notimestamps(self) -> Tuple[int, ...]:
         return tuple(list(self.sot_sequence) + [self.no_timestamps])
 
     @cached_property
-    def non_speech_tokens(self) -> Tuple[int]:
+    def non_speech_tokens(self) -> Tuple[int, ...]:
         """
         Returns the list of tokens to suppress in order to avoid any speaker tags or non-speech
         annotations, to prevent sampling texts that are not actually spoken in the audio, e.g.
@@ -274,7 +274,9 @@ class Tokenizer:
 
         return tuple(sorted(result))
 
-    def split_to_word_tokens(self, tokens: List[int]):
+    def split_to_word_tokens(
+        self, tokens: List[int]
+    ) -> Tuple[List[str], List[List[int]]]:
         if self.language in {"zh", "ja", "th", "lo", "my", "yue"}:
             # These languages don't typically use spaces, so it is difficult to split words
             # without morpheme analysis. Here, we instead split words at any
@@ -283,12 +285,14 @@ class Tokenizer:
 
         return self.split_tokens_on_spaces(tokens)
 
-    def split_tokens_on_unicode(self, tokens: List[int]):
+    def split_tokens_on_unicode(
+        self, tokens: List[int]
+    ) -> Tuple[List[str], List[List[int]]]:
         decoded_full = self.decode_with_timestamps(tokens)
         replacement_char = "\ufffd"
 
-        words = []
-        word_tokens = []
+        words: List[str] = []
+        word_tokens: List[List[int]] = []
         current_tokens = []
         unicode_offset = 0
 
@@ -308,10 +312,12 @@ class Tokenizer:
 
         return words, word_tokens
 
-    def split_tokens_on_spaces(self, tokens: List[int]):
+    def split_tokens_on_spaces(
+        self, tokens: List[int]
+    ) -> Tuple[List[str], List[list[int]]]:
         subwords, subword_tokens_list = self.split_tokens_on_unicode(tokens)
         words: list[str] = []
-        word_tokens: list[str] = []
+        word_tokens: list[list[int]] = []
 
         for subword, subword_tokens in zip(subwords, subword_tokens_list, strict=False):
             special = subword_tokens[0] >= self.eot
