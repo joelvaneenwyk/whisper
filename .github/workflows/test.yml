@@ -67,7 +67,6 @@ jobs:
             "libcusparse-dev",
             "libcusparse",
             "libcusparse",
-            "cuda-libcupti"
             ]
 
       - name: Install dependencies
