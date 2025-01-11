@@ -70,7 +70,7 @@ jobs:
             "libcublas",
             "cuda-cupti",
             "libnvjitlink",
-            "libnvjitlink-dev",
+            "libnvjitlink-dev"
             ]
 
       - name: Install dependencies
