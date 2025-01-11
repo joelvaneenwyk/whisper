@@ -85,6 +85,9 @@ jobs:
             libnccl2 \
             libnccl-dev
 
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+        id: setup-ffmpeg
+    
       - name: Install 'uv'
         uses: astral-sh/setup-uv@v5
         with:
