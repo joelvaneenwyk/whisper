@@ -94,6 +94,8 @@ libcurand
 libcusolver
 libcusparse
 libcusparselt
+libnccl
+libnvjitlink
 Libri
 libsndfile
 linecap
