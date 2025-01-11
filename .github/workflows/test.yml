@@ -67,6 +67,7 @@ jobs:
             "libcusparse-dev",
             "libcusparse",
             "libcusparse",
+            "libcublas",
             "cuda-cupti"
             ]
 
