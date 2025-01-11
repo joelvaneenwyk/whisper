@@ -79,7 +79,9 @@ jobs:
             libsndfile1 \
             portaudio19-dev \
             libcusparselt-dev \
-            libcusparselt0
+            libcusparselt0 \
+            libnccl2 \
+            libnccl-dev
 
       - name: Install 'uv'
         uses: astral-sh/setup-uv@v5
