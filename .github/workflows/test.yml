@@ -68,7 +68,9 @@ jobs:
             "libcusparse",
             "libcusparse",
             "libcublas",
-            "cuda-cupti"
+            "cuda-cupti",
+            "libnvjitlink",
+            "libnvjitlink-dev",
             ]
 
       - name: Install dependencies
