@@ -1,5 +1,10 @@
-include requirements.txt
+include uv.lock
 include README.md
 include LICENSE
-include src/whisper/assets/*
+include data/approach.png
+include data/meanwhile.json
+include data/README.md
+include notebooks/LibriSpeech.ipynb
+include notebooks/Multilingual_ASR.ipynb
 include src/whisper/normalizers/english.json
+include src/whisper/assets/*
