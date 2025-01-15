@@ -83,7 +83,8 @@ jobs:
             libcusparselt-dev \
             libcusparselt0 \
             libnccl2 \
-            libnccl-dev
+            libnccl-dev \
+            ffmpeg
 
       - uses: FedericoCarboni/setup-ffmpeg@v3
         id: setup-ffmpeg
