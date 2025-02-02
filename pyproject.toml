@@ -109,9 +109,6 @@ triton = [
 pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
 
 [[tool.uv.index]]
-url = "https://pypi.ngc.nvidia.com/"
-
-[[tool.uv.index]]
 name = "pytorch-gpu"
 url = "https://download.pytorch.org/whl/cu126"
 explicit = true
