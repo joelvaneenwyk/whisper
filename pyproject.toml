@@ -24,7 +24,7 @@ dependencies = [
     "pyaudio>=0.2.14",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.10,<4"
+requires-python = ">=3.9"
 
 [project.scripts]
 whisper = "whisper.cli:cli"
@@ -48,19 +48,8 @@ requires = [
     "wheel>=0.40.0",
 ]
 
-[tool.hatch.metadata]
-allow-direct-references = true
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/whisper"]
-
-[tool.uv]
-managed = true
-package = true
-prerelease = "allow"
-index-strategy = "unsafe-best-match"
-link-mode = "copy"
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "flake8>=7.1.1",
     "ipykernel>=6.29.5",
     "isort>=5.13.2",
@@ -83,6 +72,19 @@ dev-dependencies = [
     "types-tabulate>=0.9.0.20240106",
     "types-tqdm>=4.67.0.20241119",
 ]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whisper"]
+
+[tool.uv]
+managed = true
+package = true
+prerelease = "allow"
+index-strategy = "unsafe-best-match"
+link-mode = "copy"
 
 [tool.uv.pip]
 universal = true
