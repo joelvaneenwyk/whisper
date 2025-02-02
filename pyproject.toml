@@ -1,5 +1,5 @@
 [project]
-name = "openai-whisper-jve"
+name = "whisper"
 dynamic = ["version"]
 description = "Robust Speech Recognition via Large-Scale Weak Supervision"
 license = { file = "LICENSE" }
