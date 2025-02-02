@@ -24,7 +24,7 @@ dependencies = [
     "pyaudio>=0.2.14",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.9"
+requires-python = ">=3.9,<3.13"
 
 [project.scripts]
 whisper = "whisper.cli:cli"
@@ -113,7 +113,7 @@ url = "https://pypi.ngc.nvidia.com/"
 
 [[tool.uv.index]]
 name = "pytorch-gpu"
-url = "https://download.pytorch.org/whl/nightly/cu126"
+url = "https://download.pytorch.org/whl/cu126"
 explicit = true
 prerelease = "allow"
 
