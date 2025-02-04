@@ -24,6 +24,7 @@ dependencies = [
     "ffmpeg>=1.4",
     "speechrecognition>=3.13.0",
     "pyaudio>=0.2.14",
+    "jiwer>=3.1.0",
 ]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9"
