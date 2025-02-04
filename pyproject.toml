@@ -11,15 +11,15 @@ maintainers = [
 ]
 dependencies = [
     "tiktoken>=0.8",
-    "tqdm>=4",
+    "tqdm",
     "numba>=0.60",
     "pandas>=2",
     "scipy>=1",
     "torchaudio>=2.5",
     "torch>=2.5",
-    "pyyaml>=6",
+    "pyyaml",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0",                                              # Used by the normalizers module
+    "more-itertools>=10.5.0", # Used by the normalizers module
     "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform != 'darwin'",
     "ffmpeg>=1.4",
     "speechrecognition>=3.13.0",
@@ -110,6 +110,7 @@ triton = [
     { index = "pytorch-cpu", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 pyyaml = { git = "https://github.com/yaml/pyyaml.git" }
+tqdm = { git = "https://github.com/tqdm/tqdm.git" }
 
 [[tool.uv.index]]
 name = "pytorch-gpu"
