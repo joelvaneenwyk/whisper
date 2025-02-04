@@ -5,6 +5,8 @@ description = "Robust Speech Recognition via Large-Scale Weak Supervision"
 license = { file = "LICENSE" }
 authors = [
     { name = "OpenAI" },
+]
+maintainers = [
     { name = "Joel Van Eenwyk", email = "joel.vaneenwyk@gmail.com" },
 ]
 dependencies = [
