@@ -1,22 +1,4 @@
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info
-.pytest_cache
-.ipynb_checkpoints
-
-thumbs.db
-.DS_Store
-.idea
-
-dist/
-whisper-*.whl
-whisper-*.tar.gz
-
-.git/
-.mypy_cache/
-.venv/
-.ruff_cache/
+/.git/
 
 # Ignore generated output
 jfk.json
@@ -25,23 +7,27 @@ jfk.tsv
 jfk.txt
 jfk.vtt
 
-.task/
-
-/*.out
-
-node_modules/
-/package.json
-/package-lock.json
-/yarn.lock
-/pnpm-lock.yaml
-/.pnp.*
-
-/build/
-/target/
-/tests/*.out
-
+# This folder is a symbolic link
 /input
-/output/
 
-.ruff_cache/
+__pycache__/
+.mypy_cache/
 .pytest_cache/
+.ruff_cache/
+.task/
+.venv/
+.vscode/
+*.egg-info/
+build/
+node_modules/
+output/
+target/
+
+thumbs.db
+.DS_Store
+package-lock.json
+package.json
+pnpm-lock.yaml
+yarn.lock
+
+*.out

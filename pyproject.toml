@@ -61,7 +61,6 @@ dev = [
     "pip>=24.3.1",
     "pre-commit>=4.0.1",
     "pylint>=3.3.2",
-    "pyright>=1.1.390",
     "pytest>=8.3.4",
     "ruff>=0.8.1",
     "twine>=6.0.1",
