@@ -10,14 +10,14 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=4096]
   - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
+    rev: 6.0.0
     hooks:
       - id: isort
         name: isort (python)
         args:
           ['--profile', 'black', '-l', '88', '--trailing-comma', '--multi-line', '3']
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.1
+    rev: v0.9.5
     hooks:
       - id: ruff
       - id: ruff-format
