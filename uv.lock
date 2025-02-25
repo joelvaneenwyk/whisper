@@ -1439,7 +1439,7 @@ requires-dist = [
     { name = "ffmpeg", specifier = ">=1.4" },
     { name = "jiwer", specifier = ">=3.1.0" },
     { name = "more-itertools", specifier = ">=10.5.0" },
-    { name = "numba", specifier = ">=0.60" },
+    { name = "numba" },
     { name = "nvidia-cuda-runtime-cu12", marker = "sys_platform != 'darwin'", specifier = ">=12.4.127" },
     { name = "pandas", specifier = ">=2" },
     { name = "pyaudio", specifier = ">=0.2.14" },
