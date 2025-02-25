@@ -1,3 +1,3 @@
 """Whisper version."""
 
-__version__ = "20240930"
+__version__ = "20250224"
