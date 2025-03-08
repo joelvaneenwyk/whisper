@@ -139,7 +139,11 @@ def log_mel_spectrogram(
     """
     if not torch.is_tensor(audio):
         if isinstance(audio, str):
-            audio = load_audio(audio)
+            try:
+                audio = load_audio(audio)
+            except Exception as ex:
+                raise IOError(f"Failed to load audio source: \"{audio}\"") from ex
+
         audio = torch.from_numpy(audio)
 
     if device is not None:

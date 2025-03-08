@@ -9,6 +9,7 @@ from queue import Queue
 from sys import platform
 from time import sleep
 from typing import TYPE_CHECKING, List
+from rich.logging import RichHandler
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import speech_recognition as sr  # type: ignore[import-untyped]
@@ -268,13 +269,12 @@ def _cli() -> int:
                     )
 
                     if os.path.exists(output_file):
-                        LOGGER.warning(
+                        LOGGER.debug(
                             "Skipped '%s' as transcript already exists", audio_file_path
                         )
                         return None
 
                 try:
-                    LOGGER.info("Transcribing %s", audio_file_path)
                     result = transcribe(
                         model,
                         audio_file_path,
@@ -288,9 +288,7 @@ def _cli() -> int:
                     writer(result, audio_file_path, **writer_args)
                     return result
                 except Exception:  # pylint: disable=broad-except
-                    LOGGER.error(
-                        "Failed to transcribe %s", audio_file_path, exc_info=True
-                    )
+                    LOGGER.warning("Failed to transcribe file: \"%s\"", audio_file_path)
                     return None
 
             return _process_audio_file
@@ -323,7 +321,10 @@ def _cli() -> int:
 
         for audio_file in audio_files:
             try:
-                _process_audio(audio_file)
+                result = _process_audio(audio_file)
+                if result is not None:
+                    LOGGER.info("Transcription complete: \"%s\"", audio_file)
+                    break
             except Exception as e:  # pylint: disable=broad-except
                 traceback.print_exc()
                 LOGGER.warning(
@@ -345,7 +346,11 @@ def _cli() -> int:
 def cli() -> int:
     """Command-line interface for Whisper."""
     try:
-        logging.basicConfig(level=logging.DEBUG)
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(message)s",
+            handlers=[RichHandler(rich_tracebacks=True)],
+        )
         return _cli()
     except KeyboardInterrupt:
         LOGGER.warning("Interrupted by user. Exiting gracefully.")
