@@ -12,6 +12,7 @@ dotenv: [.env]
 
 tasks:
   default:
+    desc: Default task that processes input files
     cmds:
       - task: transcribe-input
 
@@ -34,6 +35,8 @@ tasks:
 
   transcribe-input:
     deps: [sync]
+    desc: Transcribe audio files in the input directory
+    silent: true
     cmds:
       - cmd: |
           if [ ! -d "{{ joinPath .TASKFILE_DIR "input" }}" ]; then
@@ -44,14 +47,15 @@ tasks:
           fi
         platforms: [windows]
       - cmd: |
+          set -eax
           uv run whisper \
             --language="English" \
             --threads=16 \
-            --output_dir="{{ joinPath .TASKFILE_DIR "input" }}" \
             "{{ joinPath .TASKFILE_DIR "input" }}"
 
   run:
     deps: [sync]
+    desc: Run the 'whisper' Python command
     cmds:
       - uv run whisper {{.CLI_ARGS | default "--help"}}
 
@@ -74,55 +78,14 @@ tasks:
             --output_dir="{{ toSlash .INPUT_FILE | dir }}" \
             "{{ toSlash .INPUT_FILE }}"
 
-  transcribe-files:
-    internal: true
-    requires:
-      vars: [INPUT_FILES]
-    vars:
-      TRANSFORMED_FILE_LIST: |
-        {{ range ( splitLines .INPUT_FILES | uniq | sortAlpha | reverse ) -}}
-          {{ if not (contains . ".out") }}{{.}}{{ end }}
-        {{ end -}}
-    cmds:
-      - for: { var: TRANSFORMED_FILE_LIST, as: FILE }
-        task: transcribe-file
-        vars:
-          INPUT_FILE: '{{ trim .FILE | toSlash }}'
-
-  transcribe-directory:
-    requires:
-      vars: [INPUT_DIRECTORY]
-    vars:
-      FILES:
-        sh: >-
-          {{joinPath "C:/" "Program Files" "Git" "usr" "bin" "find.exe" | shellQuote}}
-          {{.INPUT_DIRECTORY | default (joinPath .TASKFILE_DIR "tests") | shellQuote}}
-    cmds:
-      - task: transcribe-files
-        vars:
-          INPUT_FILES:
-            ref: .FILES
-
-  transcribe-input-directory:
-    cmds:
-      - task: transcribe-directory
-        vars: { INPUT_DIRECTORY: './input/' }
-
-  transcribe:
-    desc: Transcribe audio files
-    cmds:
-      - task: transcribe-file
-        vars:
-          INPUT_DIRECTORY: '{{.CLI_ARGS | default (joinPath .TASKFILE_DIR "tests") | shellQuote}}'
-
   build:
     deps: [sync]
     sources:
       - src/whisper/**/*.py
+      - pyproject.toml
     generates:
-      - openai_whisper.egg-info/*
-      - dist/openai_whisper_jve-*.tar.gz
-      - dist/openai_whisper_jve-*-py3-none-any.whl
+      - dist/openai_whisper-*.tar.gz
+      - dist/openai_whisper-*-py3*.whl
     cmds:
       - uv build
 
