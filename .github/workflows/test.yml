@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["windows"]
+        os: ['windows']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,8 +38,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10"]
-    name: "Test // Python ${{ matrix.python-version }}"
+        python-version: ['3.10']
+    name: 'Test // Python ${{ matrix.python-version }}'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,7 +49,7 @@ jobs:
       - uses: Jimver/cuda-toolkit@master
         id: cuda-toolkit
         with:
-          method: "network"
+          method: 'network'
           sub-packages: '["nvcc"]'
           # https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/
           non-cuda-sub-packages: >-

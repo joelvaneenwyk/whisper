@@ -14,6 +14,7 @@ tasks:
   default:
     desc: Default task that processes input files
     cmds:
+      - task: format
       - task: transcribe-input
 
   clean:
@@ -52,6 +53,20 @@ tasks:
             --language="English" \
             --threads=16 \
             "{{ joinPath .TASKFILE_DIR "input" }}"
+
+  transcribe-input:all:
+    deps: [sync]
+    desc: Process all audio files in the input directory
+    aliases: [pa, all]
+    cmds:
+      - cmd: |
+          while true; do
+            echo "Processing all audio files in the input directory..."
+            uv run whisper \
+              --language="English" \
+              --threads=16 \
+              "{{ joinPath .TASKFILE_DIR "input" }}"
+          done
 
   run:
     deps: [sync]
@@ -93,9 +108,13 @@ tasks:
     sources:
       - pyproject.toml
     generates:
-      - .venv/**/*
-      - uv.lock
+      - .venv/pyvenv.cfg
     cmds:
+      - cmd: |
+          if ! uv venv --allow-existing; then
+            rm -rf .venv
+            uv venv
+          fi
       - cmd: uv sync
 
   test:
