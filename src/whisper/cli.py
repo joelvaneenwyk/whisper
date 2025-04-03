@@ -4,16 +4,16 @@ import os
 import sys
 import traceback
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from queue import Queue
 from sys import platform
 from time import sleep
 from typing import TYPE_CHECKING, List
-from rich.logging import RichHandler
 
 import numpy as np  # pylint: disable=import-error  # type: ignore[reportMissingImports]
 import speech_recognition as sr  # type: ignore[import-untyped]
 import torch  # pylint: disable=import-error  # type: ignore[reportMissingImports]
+from rich.logging import RichHandler
 
 from .tokenizer import LANGUAGES, TO_LANGUAGE_CODE
 from .transcribe import transcribe
@@ -27,6 +27,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _cli() -> int:
+    """Command-line interface for Whisper."""
+
+    LOGGER.info("Whisper: Speech-to-Text Transcription and Translation")
     LOGGER.info("Parsing arguments and checking for available models.")
 
     # fmt: off
@@ -175,8 +178,7 @@ def _cli() -> int:
 
         transcription = [""]
 
-        with source:
-            recorder.adjust_for_ambient_noise(source)
+        recorder.adjust_for_ambient_noise(source)
 
         # Create a background thread that will pass us raw audio bytes.
         # We could do this manually but SpeechRecognizer provides a nice helper.
@@ -189,7 +191,7 @@ def _cli() -> int:
 
         while True:
             try:
-                now = datetime.utcnow()
+                now = datetime.now(timezone.utc)
                 # Pull raw recorded audio from the queue.
                 if not data_queue.empty():
                     phrase_complete = False
@@ -262,7 +264,7 @@ def _cli() -> int:
             warnings.warn("--max_words_per_line has no effect with --max_line_width")
 
         def _get_audio_processor(audio_writer_args):
-            def _process_audio_file(audio_file_path):
+            def _process_audio_file(audio_file_path) -> None | dict[str, str]:
                 if isinstance(audio_file_path, str):
                     output_file = audio_file_path.replace(
                         os.path.splitext(audio_file_path)[1], ".out"
@@ -275,10 +277,11 @@ def _cli() -> int:
                         return None
 
                 try:
+                    LOGGER.info('Transcribing file: "%s"', audio_file_path)
                     result = transcribe(
                         model,
                         audio_file_path,
-                        temperature=temperature,
+                        temperature=temperature,  # type: ignore[arg-type]
                         **audio_writer_args,
                     )
                     writer_args = {}
@@ -286,9 +289,11 @@ def _cli() -> int:
                         if key in word_options:
                             writer_args[key] = value
                     writer(result, audio_file_path, **writer_args)
+                    result["audio_file_path"] = audio_file_path
+                    result["transcription_file_path"] = output_file
                     return result
                 except Exception:  # pylint: disable=broad-except
-                    LOGGER.warning("Failed to transcribe file: \"%s\"", audio_file_path)
+                    LOGGER.warning('Failed to transcribe file: "%s"', audio_file_path)
                     return None
 
             return _process_audio_file
@@ -323,7 +328,10 @@ def _cli() -> int:
             try:
                 result = _process_audio(audio_file)
                 if result is not None:
-                    LOGGER.info("Transcription complete: \"%s\"", audio_file)
+                    LOGGER.info(
+                        'Transcription complete: "%s"',
+                        result["transcription_file_path"],
+                    )
                     break
             except Exception as e:  # pylint: disable=broad-except
                 traceback.print_exc()

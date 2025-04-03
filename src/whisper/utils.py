@@ -87,11 +87,9 @@ class ResultWriter:
 
     def __init__(self, output_dir: str | IO[str] | None = None) -> None:
         try:
-            output_dir_int = str(output_dir.read())
+            self.output_dir = os.path.abspath(str(output_dir.read()))  # type: ignore
         except Exception:  # pylint: disable=broad-except
-            script_dir = os.path.dirname(os.path.realpath(__file__))
-            output_dir_int = str(output_dir or script_dir)
-        self.output_dir = os.path.abspath(output_dir_int)
+            self.output_dir = None
 
     def __call__(
         self,
@@ -102,14 +100,18 @@ class ResultWriter:
         **kwargs,
     ):
         audio_input_path = (
-            file.name if (audio_path is None and file is not None) else audio_path
+            str(file.name) if (audio_path is None and file is not None) else audio_path
         ) or "default.audio"
         audio_name = os.path.basename(audio_input_path)
-        audio_basename, _audio_extension = os.path.splitext(audio_name)
+        audio_basename, _ = os.path.splitext(audio_name)
+
+        if self.output_dir is None:
+            output_dir = os.path.dirname(audio_input_path)
+        else:
+            output_dir = self.output_dir
+
         out_path = os.path.abspath(
-            os.path.join(
-                self.output_dir, f"{audio_basename}.{self.__class__.extension}"
-            )
+            os.path.join(output_dir, f"{audio_basename}.{self.__class__.extension}")
         )
 
         if file is None:

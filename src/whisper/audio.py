@@ -142,7 +142,7 @@ def log_mel_spectrogram(
             try:
                 audio = load_audio(audio)
             except Exception as ex:
-                raise IOError(f"Failed to load audio source: \"{audio}\"") from ex
+                raise IOError(f'Failed to load audio source: "{audio}"') from ex
 
         audio = torch.from_numpy(audio)
 
