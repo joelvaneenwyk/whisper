@@ -22,6 +22,7 @@ build/
 node_modules/
 output/
 target/
+dist/
 
 thumbs.db
 .DS_Store
