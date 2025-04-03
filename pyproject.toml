@@ -3,12 +3,8 @@ name = "openai-whisper"
 dynamic = ["version"]
 description = "Robust Speech Recognition via Large-Scale Weak Supervision"
 license = { file = "LICENSE" }
-authors = [
-    { name = "OpenAI" },
-]
-maintainers = [
-    { name = "Joel Van Eenwyk", email = "joel.vaneenwyk@gmail.com" },
-]
+authors = [{ name = "OpenAI" }]
+maintainers = [{ name = "Joel Van Eenwyk", email = "joel.vaneenwyk@gmail.com" }]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9"
 dependencies = [
@@ -21,7 +17,7 @@ dependencies = [
     "torch>=2.5",
     "pyyaml",
     "triton>=2; platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "more-itertools>=10.5.0", # Used by the normalizers module
+    "more-itertools>=10.5.0",                                              # Used by the normalizers module
     "nvidia-cuda-runtime-cu12>=12.4.127; sys_platform != 'darwin'",
     "ffmpeg>=1.4",
     "speechrecognition>=3.13.0",
@@ -126,12 +122,7 @@ explicit = true
 prerelease = "allow"
 
 [tool.ruff]
-include = [
-    "pyproject.toml",
-    "src/**/*.py",
-    "tests/**/*.py",
-    "notebooks/*.ipynb",
-]
+include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py", "notebooks/*.ipynb"]
 
 # Set the maximum line length
 line-length = 88
