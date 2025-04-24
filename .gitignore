@@ -2,10 +2,10 @@
 
 # Ignore generated output
 jfk.json
-jfk.srt
-jfk.tsv
 jfk.txt
-jfk.vtt
+*.srt
+*.tsv
+*.vtt
 
 # This folder is a symbolic link
 /input
